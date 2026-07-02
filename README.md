@@ -96,6 +96,99 @@ This repository is usually used as a skill package inside an agent runtime.
 - Cursor: use [`cursor-rules/huorengan.mdc`](./cursor-rules/huorengan.mdc)
 - Codex / OpenClaw / Hermes: point the tool at the repo root
 
+## Common Usage Patterns
+
+In tools like Claude Code, Codex, or other skill-aware agents, people usually use `huorengan` in one of these ways.
+
+Invoke the skill however your agent runtime exposes installed skills. Common forms include a slash command or a direct request.
+
+### 1. Direct skill call
+
+```text
+/huorengan Please rewrite this so it sounds less like AI:
+
+[paste text]
+```
+
+### 2. Natural-language request
+
+```text
+Use huorengan to rewrite this so it sounds more natural:
+
+This project serves as a testament to our team's commitment to innovation.
+Moreover, it showcases our pivotal role in the evolving technology landscape.
+```
+
+### 3. File-based request
+
+```text
+/huorengan Please humanize the copy in article.md.
+```
+
+### 4. Detect before rewrite
+
+```text
+/huorengan Detect mode: show me what still sounds AI-written, but don't rewrite yet.
+```
+
+### 5. Target a voice or scene
+
+```text
+/huorengan Rewrite this in a blunt voice for an issue reply.
+```
+
+```text
+/huorengan Rewrite this README intro in a technical voice.
+```
+
+Practical defaults:
+
+- pasted text usually means `rewrite`
+- “check this first” usually means `detect`
+- “only touch this file/comment/paragraph” usually means `edit`
+- README, release note, forum post, and issue reply requests automatically benefit from scene-pack behavior
+
+## Voice Calibration
+
+If you want the rewrite to sound more like you, provide a short sample of your own writing and use `voiceMode: custom`.
+
+### Calibration flow
+
+```text
+/huorengan
+
+Here's a sample of my writing for voice matching:
+[paste 2-3 paragraphs of your own writing]
+
+Now rewrite this in my voice:
+[paste draft]
+```
+
+### Natural-language version
+
+```text
+Use huorengan with a custom voice.
+
+Here is a sample of how I usually write:
+[paste 2-3 paragraphs]
+
+Now rewrite this text in that voice:
+[paste text]
+```
+
+What the skill uses from the sample:
+
+- sentence length and rhythm
+- connector preferences
+- first-person tendency
+- a measurable voice profile, not private identity traits
+
+What it does not do:
+
+- it does not copy your facts or opinions from the sample
+- it does not override protected spans
+- it does not try to impersonate a real person beyond observable writing style
+
 ## Engine API
 
 ```js

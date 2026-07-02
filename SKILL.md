@@ -64,6 +64,104 @@ Default principles:
 - **Do not invent facts, sourcing, or attitude just to sound more human.**
 - **Be direct when the scene wants directness; be conservative when the scene carries risk.**
 
+## How users will typically invoke this skill / 用户通常会这样调用
+
+In agent tools that support named skills, users will usually come in through one
+of these shapes:
+
+### 1. Direct skill call
+
+```text
+/huorengan Please rewrite this so it sounds less like AI:
+
+[paste text]
+```
+
+```text
+/huorengan 请把下面这段活人感一下：
+
+[粘贴文本]
+```
+
+### 2. Natural-language request in chat
+
+```text
+Use huorengan to rewrite this README intro so it sounds natural:
+
+This project serves as a testament to our commitment to innovation...
+```
+
+```text
+请用 huorengan 改写这段话，让它更自然一点：
+
+这个项目作为我们团队致力于创新的证明……
+```
+
+### 3. File-based request
+
+```text
+/huorengan Please humanize the copy in article.md.
+```
+
+```text
+/huorengan 请处理 article.md 里的正文，不要动代码块。
+```
+
+### 4. Detect-only request
+
+```text
+/huorengan Detect mode: tell me what still sounds AI-generated, but do not rewrite yet.
+```
+
+```text
+/huorengan 先只检测，告诉我哪里最像 AI，先别改。
+```
+
+### 5. Voice-targeted request
+
+```text
+/huorengan Rewrite this in a blunt voice for an issue reply.
+```
+
+```text
+/huorengan 按 technical 的口气改这段 release note。
+```
+
+### 6. Custom voice calibration
+
+```text
+/huorengan
+
+Here is a sample of my writing:
+[paste 2-3 paragraphs]
+
+Now rewrite this in my voice:
+[paste text]
+```
+
+```text
+/huorengan
+
+这是我自己的写作样本：
+[粘贴 2-3 段]
+
+请按这个口气改写下面这段：
+[粘贴文本]
+```
+
+When a user provides a personal sample, treat it as a **custom voice profile**:
+
+- extract rhythm, sentence-length spread, connector habits, and first-person tendency
+- do **not** copy factual content or opinions from the sample
+- do **not** violate protected spans just to lower `voice.drift`
+
+When the user's request is underspecified, prefer these defaults:
+
+- pasted text → `rewrite`
+- "take a look" / "check this" → `detect`
+- "only touch this file/comment/paragraph" → `edit`
+- README / release note / issue reply / forum post → load the matching scene pack
+
 ## What to remove or fix / 该删除或修改的
 
 > Detection categories below. Each `###` is one category that the engine
