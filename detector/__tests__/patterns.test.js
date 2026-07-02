@@ -211,6 +211,43 @@ test('custom voice without a sample returns null (graceful)', () => {
   assert.equal(r.voice, null, 'custom without sample should return null');
 });
 
+// ─── examples.md showcase cases (5 groups) — pins the README/examples claims ──
+test('H1: zh README intro hits tier1 (jargon cleanup)', () => {
+  const r = Huorengan.analyzeText('在 AI 全面重塑开发范式的今天，我们打造了一款真正面向未来的中文表达优化工具，深度赋能开发者的内容生产链路。');
+  const types = new Set(r.issues.map((i) => i.type));
+  assert.ok(types.has('tier1'), `H1 should hit tier1, got ${[...types].join(',')}`);
+});
+
+test('H2: en LinkedIn post hits tier1 + voice casual drift', () => {
+  const text = "In today's rapidly evolving landscape, we leverage cutting-edge technology to deliver seamless, robust solutions. Moreover, this transformative platform empowers organizations to navigate the intricacies of modern business.";
+  const r = Huorengan.analyzeText(text, { voiceMode: 'casual' });
+  const types = new Set(r.issues.map((i) => i.type));
+  assert.ok(types.has('tier1'), 'H2 should hit tier1');
+  assert.ok(r.voice && r.voice.drift > 20, `H2 casual drift should be notable, got ${r.voice && r.voice.drift}`);
+});
+
+test('H3: status unsourced-citation hits tier1 (audit-only policy)', () => {
+  const r = Huorengan.analyzeText('数据显示，这次改版显著提升了留存率。业内人士认为，这个方向已经验证可行，后续只要继续投入就能稳定放大收益。', { sceneMode: 'status' });
+  const types = new Set(r.issues.map((i) => i.type));
+  assert.ok(types.has('tier1'), 'H3 should hit tier1 (数据显示/业内人士认为)');
+  assert.equal(r.stats.sceneMode, 'status', 'H3 should run in status scene');
+});
+
+test('H4: issue-reply sycophancy hits tier1', () => {
+  const r = Huorengan.analyzeText('感谢你非常宝贵的反馈！你这个问题问到了项目体验的核心。我们已经充分接住了这个场景，也会在后续版本中持续优化相关能力。如果你愿意，我可以先帮你把这段文本整体梳理一遍。');
+  const types = new Set(r.issues.map((i) => i.type));
+  assert.ok(types.has('tier1'), 'H4 should hit tier1 (客服腔)');
+});
+
+test('H5: bilingual symmetry — binary-contrast same type in zh + en', () => {
+  const zh = Huorengan.analyzeText('真正的竞争力不是功能堆砌，而是体验细节。');
+  const en = Huorengan.analyzeText('It is not about features, it is about the details of the experience.');
+  const zhTypes = new Set(zh.issues.map((i) => i.type));
+  const enTypes = new Set(en.issues.map((i) => i.type));
+  assert.ok(zhTypes.has('false-concession'), 'H5 zh should hit false-concession');
+  assert.ok(enTypes.has('false-concession'), 'H5 en should hit false-concession (strong symmetry)');
+});
+
 if (failed > 0) {
   console.error(`\n${failed} test(s) failed`);
   process.exit(1);

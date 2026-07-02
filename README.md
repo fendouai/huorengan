@@ -4,7 +4,7 @@
 
 ### 别再让 AI 写得"像 AI"了——让它写得**像个人**。
 
-**中英双语 · 去 AI 味 + 注入人声 · 零依赖 · 94 项 CI 实测**
+**中英双语 · 去 AI 味 + 注入人声 · 零依赖 · 99 项 CI 实测**
 
 </div>
 
@@ -46,7 +46,7 @@
 
 > **关键差异**：两个父项目都把"让文本像具体某个人"列为**做不到**的事。`活人感` 的名字 (`alive`) 就是来兑现这一步的。
 
-> 📊 **17 pattern categories**（双语检测类，见 [SKILL.md](./SKILL.md)）· 48 detector types · 94 CI checks · zero dependencies
+> 📊 **17 pattern categories**（双语检测类，见 [SKILL.md](./SKILL.md)）· 48 detector types · 99 CI checks · zero dependencies
 
 ---
 
@@ -87,7 +87,7 @@ $ node -e "console.log(require('./detector/patterns.js').analyzeText(
 ```bash
 git clone https://github.com/ZCodeProject/huorengan.git
 cd huorengan
-npm test    # 零依赖，94 项检查，Node >= 18
+npm test    # 零依赖，99 项检查，Node >= 18
 ```
 
 在任何支持 SKILL.md 的 agent 里用（Claude Code / Cursor / Codex / Copilot / OpenClaw …），中英文随便说：
@@ -166,7 +166,7 @@ evals/    benchmark(70 条 SF/SNF) · voice-samples · fixtures.json(CI 闸门)
 
 | CI 检查 | 作用 |
 |---|---|
-| `npm test`（94 项） | 引擎回归 + 双语对称 + voice 三维独立 |
+| `npm test`（99 项） | 引擎回归 + 双语对称 + voice 三维独立 |
 | `check-counts.sh` | README 的"N 类"== SKILL.md 的 `###` 数 |
 | `check-policy.js` | policy 引用的 scene/tier/voice 名都存在 + matrix 全覆盖 |
 | **`fixtures.test.js`** | **70 条 benchmark 用例：SF 必命中、SNF 必不误杀** |
@@ -217,11 +217,12 @@ evals/    benchmark(70 条 SF/SNF) · voice-samples · fixtures.json(CI 闸门)
 | 理解规则全貌 | [`SKILL.md`](./SKILL.md)（双语散文，17 类检测） |
 | 知道什么不能动 | [`references/protected-spans.md`](./references/protected-spans.md) |
 | 看减法目标 | [`references/positive-style.md`](./references/positive-style.md) |
+| **看改写效果（5 组 before/after）** | **[`references/examples.md`](./references/examples.md)** |
 | 看加法目标 | [`references/voice-contract.md`](./references/voice-contract.md) |
 | 查中文短语 | [`references/phrases-zh.md`](./references/phrases-zh.md)（210+ 条） |
 | 按场景调力度 | [`policy/matrix.toml`](./policy/matrix.toml)（scene×tier） |
 | 看人声档参数 | [`policy/voice.toml`](./policy/voice.toml) |
-| 验证引擎 | `npm test`（94 项）/ `npm run gen-fixtures`（刷 benchmark 闸门） |
+| 验证引擎 | `npm test`（99 项）/ `npm run gen-fixtures`（刷 benchmark 闸门） |
 | 装到各平台 | [`install/`](./install/)（Claude Code / Cursor / Codex / Copilot / …） |
 
 ---
@@ -237,7 +238,7 @@ evals/    benchmark(70 条 SF/SNF) · voice-samples · fixtures.json(CI 闸门)
 
 <div align="center">
 
-**94 项 CI 实测 · 48 检测类型 · 中英双语 · 零依赖**
+**99 项 CI 实测 · 48 检测类型 · 中英双语 · 零依赖**
 
 `去 AI 味` ≠ `像人写` —— `活人感` 把后半句也做了。
 

@@ -272,3 +272,117 @@
 
 **默认改写：**
 > 网关在请求超时后返回 504。缓存服务每 5 分钟刷新一次热点 key。负载均衡器将流量按权重分配到三个后端节点。
+
+---
+
+# huorengan 原创示例（5 组）
+
+> 下面 5 组展示 huorengan 区别于两个父项目的能力：双语对称、policy 场景分档、★voice
+> 加法层拉拢。每组的「引擎证据」都是实测输出（`npm test` 可复现），不是手写判断。
+
+## 示例 H1 ｜ 中文 README intro（黑话清理 + protected spans 保留）
+
+**Before（AI 味）：**
+
+> 在 AI 全面重塑开发范式的今天，我们打造了一款真正面向未来的中文表达优化工具，深度赋能开发者的内容生产链路。
+
+**After（活人感）：**
+
+> `huorengan` 是一个中英双语的 rewrite skill，把 AI 写出来的套话、表演感和工程师腔改回自然表达。适合 README、release note、issue 回复和日常协作文本。
+
+**引擎证据**：`score: 15 → 0`，命中 `tier1`（打造/面向未来/深度赋能/内容生产链路）。
+
+**改了什么**：
+- 删掉「全面重塑开发范式 / 面向未来 / 深度赋能 / 内容生产链路」——全是空词
+- 「打造」→「是」，直接说项目是什么、给谁用、解决什么
+- 保留项目名 `huorengan`（protected span，术语不动）
+- 按 `README` scene pack：第一屏要说清「这是什么、给谁用」
+
+---
+
+## 示例 H2 ｜ 英文 LinkedIn 帖（英文 tier1 + voice→casual 拉拢）
+
+**Before（AI 味，目标 voice = casual）：**
+
+> In today's rapidly evolving landscape, we leverage cutting-edge technology to deliver seamless, robust solutions. Moreover, this transformative platform empowers organizations to navigate the intricacies of modern business.
+
+**After（活人感，往 casual 拉）：**
+
+> We ship tools that work. The platform handles the boring parts — retries, caching, fallbacks — so teams can focus on the actual problem. It runs in production at three companies now.
+
+**引擎证据**：`score: 40`，命中 `tier1`（leverage/cutting-edge/seamless/robust/transformative/empower/navigate/intricacies）+ `transition`（Moreover）；**`voice.drift: 44`**（casual 目标），2 条拉拢建议。
+
+**改了什么**：
+- 7 个 tier1 词全换成人话（leverage→use, cutting-edge→实际能力描述）
+- 删掉「Moreover」过渡废话
+- voice 建议：句长过匀（CV 低）→ 混入短句（"We ship tools that work."）
+- voice 建议：换 casual 偏好的连接词（and/but/so）
+
+> ★ 这一组是两个父项目都做不到的：`avoid-ai-writing` 能去 tier1 词，但**不往 casual 拉**；shuorenhua 不管英文。huorengan 同时做了减法（去词）+ 加法（drift 44 + 具体建议）。
+
+---
+
+## 示例 H3 ｜ status 场景分档（policy: audit-only，不伪装已证实）
+
+**Before（status 报告里的无源引用）：**
+
+> 数据显示，这次改版显著提升了留存率。业内人士认为，这个方向已经验证可行，后续只要继续投入就能稳定放大收益。
+
+**After（status 场景按 policy 走 audit-only）：**
+
+> 这次改版后留存率有变化（具体数字待补报表和归因）。方向上还需要更长观察周期和对比组，目前不能确认是改版带来的。建议下周带 AB 数据再同步。
+
+**引擎证据**：`score: 10`（`sceneMode: status`），命中 `tier1`（数据显示/业内人士认为）+ `tier3`（显著）。
+
+**改了什么**：
+- 按 `policy/scenes.toml`：`status` 的无源引用默认策略是 `audit-only`——**不补虚构来源，也不改写成像已证实**
+- 「数据显示」→ 明确点出缺报表和归因
+- 「业内人士认为」→ 删掉，因为不知道是谁
+- 「稳定放大收益」→ 改成「需要观察周期和对比组」
+- 没有编造任何图表、分析师或百分比
+
+> ★ 这一组展示 policy 数据化的价值：同一句无源引用，在 `public-writing` 走 `rewrite-safe`（直接删权威铺垫），在 `status` 走 `audit-only`（点明缺来源）。**两个父项目都把这种区别写死在散文里，huorengan 是 TOML 可调、CI 可验。**
+
+---
+
+## 示例 H4 ｜ issue 回复（客服腔 → 直接答 + 保留术语）
+
+**Before（AI 客服腔）：**
+
+> 感谢你非常宝贵的反馈！你这个问题问到了项目体验的核心。我们已经充分接住了这个场景，也会在后续版本中持续优化相关能力。如果你愿意，我可以先帮你把这段文本整体梳理一遍。
+
+**After（issue-reply scene pack）：**
+
+> 收到，这个 case 我能复现。它属于 `docs` 场景里的误杀，下一版先补一条 SNF；如果现有规则已经能放行，就只加回归用例。
+
+**引擎证据**：`score: 17`，命中 `tier1`（感谢宝贵反馈/问到了核心/接住场景）+ `tier2`（持续/相关 聚集）。
+
+**改了什么**：
+- 按 `issue-reply` scene pack：先回答问题是否成立，再给复现状态和下一步
+- 删掉客服式安抚（感谢宝贵反馈/充分接住/持续优化/如果你愿意我可以）
+- **保留** issue 语境术语：`case` / `docs` / `SNF` / `回归用例`（这些是维护者正常用语，protected）
+- 没有替维护者承诺未排期能力
+
+---
+
+## 示例 H5 ｜ 双语对称（同一概念中英同 type 命中）
+
+**同一个「二元对比」反模式，中英各一段：**
+
+| | 文本 | 引擎命中 |
+|---|---|---|
+| **zh** | 真正的竞争力不是功能堆砌，而是体验细节。 | `false-concession` ✓ |
+| **en** | It is not about features, it is about the details of the experience. | `false-concession` ✓ |
+
+**引擎证据**：两种语言命中**同一个 type**（`false-concession`）——这是 huorengan 的**强对称契约**。
+
+**为什么这是卖点**：
+- `avoid-ai-writing` 的英文「It's not X, it's Y」没有专门的结构检测（只靠 tier1 词兜底）
+- shuorenhua 的中文「不是 X 而是 Y」有检测，但不管英文
+- huorengan 让**同一概念在中英两侧用同一个 type**，`bilingual.test.js` 用 CI 钉死这个对称
+
+**改写方向（中英对照）**：
+- zh：体验细节决定产品能不能长期被用下去。（直接陈述，去掉二元对比骨架）
+- en：The details of the experience decide whether the product lasts.（直接陈述，去掉 "not X but Y" 骨架）
+
+> ★ 这是双语引擎的核心：改中文的人、改英文的人、改中英混排的人，看到的是**一致的检测语义**，不会出现"中文报了问题、英文同样的结构却没报"。

@@ -229,10 +229,11 @@ const SOCIAL_CTA_CLOSER = [
 // holds: the SAME concept fires in both languages (see bilingual.test.js).
 // They use the SAME detector `type` as their zh counterparts.
 
-// Binary-contrast false drama: "It's not X, it's Y" / "Not X, but Y".
-// en counterpart of zh BINARY_CONTRAST (不是X而是Y).
+// Binary-contrast false drama: "It's not X, it's Y" / "It is not X, it is Y" / "Not X, but Y".
+// en counterpart of zh BINARY_CONTRAST (不是X而是Y). Covers both contracted
+// ("it's") and full ("it is") forms.
 const BINARY_CONTRAST = [
-  /\bit'?s\s+not\s+(?:about|just)?\s*[\w\s]{1,30},?\s+it'?s\s+(?:about\s+)?[\w\s]{1,30}/gi,
+  /\bit(?:'?s|\s+is)\s+not\s+(?:about|just)?\s*[\w\s]{1,30},?\s+it(?:'?s|\s+is)\s+(?:about\s+)?[\w\s]{1,30}/gi,
   /\bnot\s+[\w\s]{1,20},?\s+but\s+(?:rather\s+)?[\w\s]{1,30}/gi,
 ];
 
