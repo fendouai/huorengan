@@ -194,6 +194,23 @@ test('voice.drift is independent of score (three-dimension contract)', () => {
   assert.ok(typeof r.voice.drift === 'number', 'drift is computed independently');
 });
 
+test('custom voice calibrates from an author sample (references/voice/samples.md)', () => {
+  // The casual-en sample from references/voice/samples.md — short punchy sentences.
+  const casualSample = 'Rolled back the auth thing last night. Cookie scope was wrong. Fixed it, shipped it, moving on. Honestly should have checked that first but I was chasing the wrong thread for an hour.';
+  // A formal text should drift far from this casual target.
+  const formal = 'Furthermore, it is worth noting that the aforementioned architectural decision necessitates a comprehensive reconsideration of the underlying infrastructure across multiple interconnected subsystems simultaneously.';
+  const r = Huorengan.analyzeText(formal, { voiceMode: 'custom', sample: casualSample });
+  assert.ok(r.voice, 'custom voice should produce a voice block');
+  assert.ok(r.voice.target._calibrated, 'target should be marked as calibrated');
+  assert.ok(r.voice.target.sentence_len_target < 15, `casual sample should calibrate short target, got ${r.voice.target.sentence_len_target}`);
+  assert.ok(r.voice.drift > 30, `formal text should drift far from casual target, got ${r.voice.drift}`);
+});
+
+test('custom voice without a sample returns null (graceful)', () => {
+  const r = Huorengan.analyzeText('Some text here that is long enough to clear the length gate for testing the custom mode gracefully today.', { voiceMode: 'custom' });
+  assert.equal(r.voice, null, 'custom without sample should return null');
+});
+
 if (failed > 0) {
   console.error(`\n${failed} test(s) failed`);
   process.exit(1);
