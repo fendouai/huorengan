@@ -18,6 +18,10 @@
 const enVocab = require('./en/vocabulary');
 const enStruct = require('./en/structures');
 const enTok = require('./en/tokenizer');
+const zhVocab = require('./zh/vocabulary');
+const zhStruct = require('./zh/structures');
+const zhTone = require('./zh/translationtone');
+const zhTok = require('./zh/tokenizer');
 const { normalizeText } = require('./core/normalize');
 const fingerprints = require('./core/fingerprints');
 const scoring = require('./core/scoring');
@@ -40,11 +44,20 @@ function buildV2Defaults(classification, confidence) {
   };
 }
 
+// Language router: dispatch to the English or Chinese analyzer based on the
+// dominant script of the text. Mixed text routes by the majority span; the
+// chosen analyzer still runs its shared detectors (fingerprints, stylometry)
+// over the whole text. This is the bilingual symmetry point — see
+// bilingual.test.js for cross-lingual structural parity.
 function analyzeText(text, options = {}) {
   if (!text || text.trim().length === 0) {
     return { ...buildV2Defaults('UNSCORED', 'low'), score: 0, label: 'Empty', issues: [], stats: {}, tooShort: true };
   }
+  const isZh = zhTok.isChineseText(text);
+  return isZh ? analyzeChinese(text, options) : analyzeEnglish(text, options);
+}
 
+function analyzeEnglish(text, options = {}) {
   const requestedMode = options.contextMode || 'general';
   const contextMode = VALID_CONTEXT_MODES.has(requestedMode) ? requestedMode : 'general';
   const contextModeFallback = requestedMode !== contextMode ? requestedMode : null;
@@ -423,6 +436,172 @@ function analyzeText(text, options = {}) {
   };
 }
 
+// ─── Chinese analyzer ───────────────────────────────────────────────
+// Mirrors analyzeEnglish's structure but uses zh tokenizers + substring/n-gram
+// matching (Chinese has no whitespace, so tier vocab is matched as substrings,
+// not tokens). Shares core/ scoring, normalize, fingerprints, trinary so the
+// one-scorer + FN-bias contracts hold identically across languages.
+function analyzeChinese(text, options = {}) {
+  const requestedMode = options.contextMode || 'general';
+  const contextMode = VALID_CONTEXT_MODES.has(requestedMode) ? requestedMode : 'general';
+  const contextModeFallback = requestedMode !== contextMode ? requestedMode : null;
+
+  // Pre-pass: strip Markdown blockquotes.
+  let quotedLines = 0;
+  const rawLines = text.split(/\r?\n/);
+  const isQuote = rawLines.map((l) => /^\s*>\s/.test(l));
+  const stripIdx = new Set();
+  for (let i = 0; i < rawLines.length; i++) {
+    if (isQuote[i] && ((isQuote[i - 1] && i > 0) || isQuote[i + 1])) {
+      stripIdx.add(i);
+      quotedLines++;
+    }
+  }
+  text = rawLines.filter((_, i) => !stripIdx.has(i)).join('\n');
+
+  const norm = normalizeText(text);
+  text = norm.text;
+
+  const wordCount = zhTok.countWords(text);
+  if (wordCount < 10) {
+    return { ...buildV2Defaults('UNSCORED', 'low'), score: 0, label: 'Too short', issues: [], stats: { wordCount, contextMode, contextModeFallback }, tooShort: true };
+  }
+  if (wordCount > MAX_WORDS) {
+    return { ...buildV2Defaults('UNSCORED', 'low'), score: 0, label: 'Text too long', issues: [], stats: { wordCount, contextMode, contextModeFallback }, tooLong: true };
+  }
+
+  const paragraphs = zhTok.getParagraphs(text);
+  const sentences = zhTok.getSentences(text);
+  const issues = [];
+
+  // ── Tier 1 Chinese vocab (substring match) ─────────────────────
+  const tier1Found = new Set();
+  for (const entry of zhVocab.T1) {
+    const regex = new RegExp(entry.pattern.source, 'g');
+    let match;
+    while ((match = regex.exec(text)) !== null) {
+      const key = match[0];
+      if (tier1Found.has(key)) continue;
+      tier1Found.add(key);
+      issues.push({ type: 'tier1', text: match[0], severity: 'high', suggestion: entry.replace, lang: 'zh' });
+    }
+  }
+
+  // ── Tier 2 Chinese clusters (2+ per paragraph) ─────────────────
+  let tier2Clusters = 0;
+  for (const para of paragraphs) {
+    const found = new Set();
+    for (const entry of zhVocab.T2) {
+      if (entry.literal && para.includes(entry.literal)) found.add(entry.literal);
+    }
+    if (found.size >= 2) {
+      tier2Clusters++;
+      for (const w of found) {
+        issues.push({ type: 'tier2', text: w, severity: 'medium', suggestion: '聚集出现时替换', lang: 'zh' });
+      }
+    }
+  }
+
+  // ── Tier 3 Chinese density ─────────────────────────────────────
+  const tier3Counts = {};
+  for (const entry of zhVocab.T3) {
+    if (!entry.literal) continue;
+    const count = (text.match(new RegExp(entry.literal, 'g')) || []).length;
+    if (count > 0) tier3Counts[entry.literal] = count;
+  }
+  const densityThreshold = Math.max(3, Math.floor(wordCount * 0.03));
+  let tier3Flags = 0;
+  for (const [word, count] of Object.entries(tier3Counts)) {
+    if (count >= densityThreshold) {
+      tier3Flags++;
+      issues.push({ type: 'tier3', text: `"${word}" x${count}`, severity: 'low', suggestion: `Overused (${count} times in ${wordCount} units)`, lang: 'zh' });
+    }
+  }
+
+  // ── Chinese structural anti-patterns ───────────────────────────
+  // Cross-lingual types share the en type so bilingual symmetry holds.
+  issues.push(...zhTok.matchPatterns(text, zhStruct.BINARY_CONTRAST, 'false-concession', 'medium').map((i) => ({ ...i, lang: 'zh' })));
+  issues.push(...zhTok.matchPatterns(text, zhStruct.SUMMARY_CLOSER, 'generic-conclusion', 'medium').map((i) => ({ ...i, lang: 'zh' })));
+  issues.push(...zhTok.matchPatterns(text, zhStruct.MECHANICAL_ORDERING, 'template-phrase', 'medium').map((i) => ({ ...i, lang: 'zh' })));
+  issues.push(...zhTok.matchPatterns(text, zhStruct.SYMMETRY_PADDING, 'template-phrase', 'medium').map((i) => ({ ...i, lang: 'zh' })));
+  issues.push(...zhTok.matchPatterns(text, zhStruct.VALUE_INFLATION, 'significance-inflation', 'high').map((i) => ({ ...i, lang: 'zh' })));
+  issues.push(...zhTok.matchPatterns(text, zhStruct.POSITIVE_CLOSER, 'future-narrative', 'medium').map((i) => ({ ...i, lang: 'zh' })));
+  issues.push(...zhTok.matchPatterns(text, zhStruct.PSYCH_JUDGMENT, 'emotional-flatline', 'high').map((i) => ({ ...i, lang: 'zh' })));
+
+  // ── Chinese translation tone (zh-only types) ───────────────────
+  issues.push(...zhTok.matchPatterns(text, zhTone.PASSIVE_STACKING, 'zh-passive-stack', 'medium').map((i) => ({ ...i, lang: 'zh' })));
+  issues.push(...zhTok.matchPatterns(text, zhTone.LONG_ATTRIBUTIVE, 'zh-long-attributive', 'low').map((i) => ({ ...i, lang: 'zh' })));
+  issues.push(...zhTok.matchPatterns(text, zhTone.BASED_ON_OPENER, 'zh-translation-opener', 'low').map((i) => ({ ...i, lang: 'zh' })));
+  issues.push(...zhTok.matchPatterns(text, zhTone.VIA_TO_CONSTRUCT, 'zh-via-to', 'low').map((i) => ({ ...i, lang: 'zh' })));
+
+  // ── Shared: AI-tool fingerprints (language-agnostic) ───────────
+  issues.push(...zhTok.matchPatterns(text, fingerprints.AI_PLACEHOLDERS, 'ai-placeholder', 'critical'));
+  issues.push(...zhTok.matchPatterns(text, fingerprints.AI_CITATION_MARKUP, 'ai-citation-markup', 'critical'));
+  issues.push(...zhTok.matchPatterns(text, fingerprints.AI_UTM_SOURCE, 'ai-utm-source', 'critical'));
+
+  // ── Normalization-trigger flag ─────────────────────────────────
+  if (norm.flags.zeroWidth > 0 || norm.flags.homoglyph >= 2) {
+    issues.push({ type: 'normalization-flag', text: `${norm.flags.zeroWidth} zero-width + ${norm.flags.homoglyph} homoglyph swap${norm.flags.homoglyph === 1 ? '' : 's'}`, severity: 'critical', suggestion: '文本含不可见/形近字符，疑似 humanizer 绕过工具。请自行重新输入。' });
+  }
+
+  // ── Chinese sentence-length uniformity (stylometric) ───────────
+  if (sentences.length >= 5) {
+    const lengths = sentences.map((s) => s.replace(/\s/g, '').length);
+    const avg = lengths.reduce((a, b) => a + b, 0) / lengths.length;
+    const variance = lengths.reduce((sum, l) => sum + Math.pow(l - avg, 2), 0) / lengths.length;
+    const stdDev = Math.sqrt(variance);
+    const cv = avg > 0 ? stdDev / avg : 0;
+    if (cv < 0.25 && avg > 8) {
+      issues.push({ type: 'uniformity', text: `句长集中在 ${Math.round(avg)} 字（变化小）`, severity: 'medium', suggestion: '长短句交替，加入短句或碎片句', lang: 'zh' });
+    }
+  }
+
+  // ── Score from the deduped issue list (same scorer as en) ──────
+  const deduped = scoring.deduplicateIssues(issues);
+  let rawScore = 0;
+  for (const issue of deduped) {
+    rawScore += scoring.ISSUE_WEIGHTS[issue.type] ?? 2;
+  }
+  const normalizedScore = scoring.normalizeScore(rawScore, wordCount);
+  const label = scoring.getLabel(normalizedScore);
+  const regions = buildSentenceRegions(text, deduped);
+
+  const tier1Count = deduped.filter((i) => i.type === 'tier1').length;
+  const tier2Count = deduped.filter((i) => i.type === 'tier2').length;
+  const tier3Count = deduped.filter((i) => i.type === 'tier3').length;
+  const tier1Distinct = new Set(deduped.filter((i) => i.type === 'tier1').map((i) => (i.text || '').toLowerCase())).size;
+
+  // denseAIVocab for Chinese: tier1-heavy + tier2 clusters. No English
+  // "transition" type in zh, so use generic-conclusion as the structural
+  // corroborator instead.
+  const hasStructural = deduped.some((i) => i.type === 'generic-conclusion' || i.type === 'significance-inflation');
+  const denseAIVocab = wordCount >= 100 && tier1Distinct >= 5 && tier2Clusters >= 2 && hasStructural;
+
+  const trinary = classifyTrinary({
+    score: normalizedScore, issues: deduped, regions, normFlags: norm.flags,
+    wordCount, denseAIVocab,
+  });
+
+  return {
+    score: normalizedScore,
+    label,
+    issues: deduped,
+    stats: {
+      wordCount, charCountZh: zhTok.countCjkChars(text),
+      tier1Count, tier2Count, tier2Clusters, tier3Count, tier3Flags,
+      patternCount: deduped.length - tier1Count - tier2Count - tier3Count,
+      contextMode, contextModeFallback,
+      normalization: norm.flags, quotedLines,
+      unmappedHighlights: regions._unmapped ?? 0,
+      denseAIVocab, tier1Distinct, lang: 'zh',
+    },
+    document_classification: trinary.classification,
+    class_probabilities: trinary.probabilities,
+    confidence_category: trinary.confidence,
+    highlight_sentence_for_ai: regions,
+  };
+}
+
 module.exports = {
   analyzeText,
   normalizeText,
@@ -451,5 +630,8 @@ module.exports = {
     'cross-para-burstiness': 'Cross-paragraph rhythm', 'normalization-flag': 'Bypass-trick chars',
     'low-ttr': 'Low vocabulary diversity', 'ai-placeholder': 'Unfilled placeholder',
     'ai-citation-markup': 'Chatbot citation markup leak', 'ai-utm-source': 'AI-tool URL parameter',
+    // zh-only translation-tone types (CATEGORIES.md lang=zh)
+    'zh-passive-stack': '被动语态堆砌', 'zh-long-attributive': '长定语结构',
+    'zh-translation-opener': '基于/通过开头', 'zh-via-to': '通过…来…结构',
   },
 };

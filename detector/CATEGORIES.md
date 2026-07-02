@@ -63,6 +63,10 @@ pattern family implemented symmetrically. Stage 1 ships the `en` column;
 | `ai-citation-markup` | Chatbot citation markup leak | AI-tool fingerprints | both |
 | `ai-utm-source` | AI-tool URL parameter | AI-tool fingerprints | both |
 | `smart-punct-signature` | Smart-punct signature | Rhythm & uniformity (partial) | en |
+| `zh-passive-stack` | 被动语态堆砌 | Translation tone (zh-only) | zh |
+| `zh-long-attributive` | 长定语结构 | Translation tone (zh-only) | zh |
+| `zh-translation-opener` | 基于/通过开头 | Translation tone (zh-only) | zh |
+| `zh-via-to` | 通过…来…结构 | Translation tone (zh-only) | zh |
 
 > **Partial map:** `smart-punct-signature` fires only on curly-quotes +
 > em-dash + Oxford comma + clean typing co-occurrence (≥80 words), never on

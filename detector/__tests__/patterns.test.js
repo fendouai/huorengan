@@ -108,6 +108,31 @@ test('em-dash detector ignores CLI flags like --save-dev', () => {
   assert.equal(emDashIssues.length, 0, 'CLI flags should not count as em dashes');
 });
 
+test('Chinese AI-heavy text scores high (zh regression baseline)', () => {
+  const text = '值得注意的是，本次迭代在性能方面取得了显著提升，有效解决了长期困扰团队的延迟问题。我们打造了一套全新的解决方案，旨在赋能开发者社区，助力企业实现降本增效的闭环。综上所述，该方案表现优异，未来可期！';
+  const r = Huorengan.analyzeText(text);
+  assert.ok(r.stats.lang === 'zh', `expected zh routing, got ${r.stats.lang}`);
+  assert.ok(r.score >= 40, `expected zh AI-heavy score >= 40, got ${r.score}`);
+  // Should catch Chinese-specific tells: tier1 (jargon/opener), generic-conclusion
+  const types = new Set(r.issues.map((i) => i.type));
+  assert.ok(types.has('tier1'), 'expected tier1 hits on jargon/opener');
+});
+
+test('Chinese human technical status stays low (zh false-positive guard)', () => {
+  const text = '今天把连接池上限从 20 调到 100，504 先压下来了。后面再观察 24 小时，如果错误率还在 0.1% 以下就全量。Safari 那个 token 刷新的 401 还没复现，可能跟 cookie 作用域有关，明天再确认。';
+  const r = Huorengan.analyzeText(text);
+  assert.ok(r.score <= 20, `expected zh human score <= 20, got ${r.score}`);
+  assert.ok(['HUMAN_ONLY', 'MIXED'].includes(r.document_classification),
+    `zh human prose got ${r.document_classification}`);
+});
+
+test('language router dispatches zh vs en correctly', () => {
+  const zhR = Huorengan.analyzeText('值得注意的是这很重要。');
+  const enR = Huorengan.analyzeText('It is worth noting that this matters.');
+  assert.equal(zhR.stats.lang, 'zh', 'Chinese text routed to zh');
+  assert.notEqual(enR.stats.lang, 'zh', 'English text not routed to zh');
+});
+
 if (failed > 0) {
   console.error(`\n${failed} test(s) failed`);
   process.exit(1);

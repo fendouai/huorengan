@@ -65,6 +65,12 @@ const ISSUE_WEIGHTS = {
   'ai-placeholder': 10,
   'ai-citation-markup': 15,
   'ai-utm-source': 12,
+  // zh-only translation-tone weights (modest — these are Chinese-specific
+  // structural tells, individually weaker than vocabulary hits)
+  'zh-passive-stack': 3,
+  'zh-long-attributive': 2,
+  'zh-translation-opener': 2,
+  'zh-via-to': 2,
 };
 
 function deduplicateIssues(issues) {

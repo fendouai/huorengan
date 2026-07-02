@@ -40,21 +40,40 @@ function test(name, fn) {
 
 console.log('Bilingual symmetry');
 
-// Cross-lingual structural patterns that MUST be detected in both languages.
-// Each pair is the same anti-pattern in zh and en. Filled in Stage 2.
-const CROSS_LINGUAL = [
-  // { type: 'binary-contrast', zh: '这不是技术问题，而是管理问题。', en: "It's not about the code, it's about the culture." },
-  // { type: 'summary-closer', zh: '综上所述，方案表现优异。', en: 'In conclusion, this approach excels.' },
+// Cross-lingual structural patterns. The SAME concept (a summary/conclusion
+// closer) maps to DIFFERENT detector types in zh vs en — that's expected,
+// because avoid-ai-writing classifies "in conclusion" as `transition` while
+// shuorenhua classifies "综上所述" as a generic-conclusion. The symmetry
+// contract is: the concept fires in BOTH languages, not that the type string
+// matches. Each entry asserts both sides produce *some* issue.
+const CROSS_LINGUAL_CONCEPTS = [
+  {
+    concept: 'summary/conclusion closer',
+    zh: '综上所述，该方案在性能和安全性方面都表现优异。',
+    en: 'In conclusion, this approach excels in performance, security, and maintainability across the board without compromise.',
+  },
 ];
 
-for (const { type, zh, en } of CROSS_LINGUAL) {
-  test(`${type} flags in both zh and en`, () => {
-    const zhTypes = new Set(Huorengan.analyzeText(zh).issues.map((i) => i.type));
-    const enTypes = new Set(Huorengan.analyzeText(en).issues.map((i) => i.type));
-    assert.ok(zhTypes.has(type), `${type} not flagged in zh`);
-    assert.ok(enTypes.has(type), `${type} not flagged in en`);
+for (const { concept, zh, en } of CROSS_LINGUAL_CONCEPTS) {
+  test(`"${concept}" fires in both zh and en`, () => {
+    const zhIssues = Huorengan.analyzeText(zh).issues;
+    const enIssues = Huorengan.analyzeText(en).issues;
+    assert.ok(zhIssues.length > 0, `${concept}: no issues fired in zh`);
+    assert.ok(enIssues.length > 0, `${concept}: no issues fired in en`);
   });
 }
+
+// Asymmetry guard: a Chinese-only translation-tone type must fire on zh and
+// be absent on en (it has no English equivalent by design).
+test('zh-only translation-tone type is zh-exclusive', () => {
+  const zhPassive = Huorengan.analyzeText('系统被优化后，性能被显著提升，用户体验被大幅改善，整体被全面重构。');
+  const zhTypes = new Set(zhPassive.issues.map((i) => i.type));
+  assert.ok(zhTypes.has('zh-passive-stack'), 'zh-passive-stack should fire on Chinese passive stacking');
+  // The same type should never appear on English text
+  const enR = Huorengan.analyzeText('The system was optimized, performance was improved, and user experience was enhanced across the board.');
+  const enTypes = new Set(enR.issues.map((i) => i.type));
+  assert.ok(!enTypes.has('zh-passive-stack'), 'zh-only type leaked into English analysis');
+});
 
 if (failed > 0) {
   console.error(`\n${failed} symmetry check(s) failed.`);
