@@ -60,6 +60,8 @@
 
 ## ⚡ 30 秒看懂它强在哪
 
+![huorengan capability map](./docs/capability-map.svg)
+
 | | avoid-ai-writing | shuorenhua | **活人感 huorengan** |
 |---|:---:|:---:|:---:|
 | 语言 | 仅英文 | 中文优先 | **中英双语对称** |
@@ -187,6 +189,29 @@ r.voice.suggestions  // ★ 可执行的拉拢建议
 ---
 
 ## 🏗️ 架构（双语对称，零依赖）
+
+![huorengan skill architecture](./docs/skill-architecture.svg)
+
+上面那张图说的是 **detector 内核**。如果把 `huorengan` 当成一个完整的 skill 来看，还要再加一层“交互与决策”：
+
+```mermaid
+flowchart TD
+    U["用户请求 / 文本 / 文件"] --> M{"模式<br/>rewrite / detect / edit"}
+    M --> S["场景与 scope 判断<br/>chat / status / docs / public-writing"]
+    S --> P["先保护 protected spans"]
+    P --> D["detector 引擎<br/>score / issues / voice.drift"]
+    D --> A{"动作策略"}
+    A -->|rewrite| W["按 positive-style + scene-packs 改写"]
+    A -->|audit-only| AU["指出缺来源 / 风险 / 边界"]
+    A -->|minimal edit| E["最小改动"]
+    W --> T["二次回读<br/>5 项残留检查"]
+    E --> T
+    AU --> O["输出合同"]
+    T --> O
+    O --> R["可直接发给用户的结果"]
+```
+
+这层现在已经在 [SKILL.md](./SKILL.md) + [references/scene-packs.md](./references/scene-packs.md) + [references/examples.md](./references/examples.md) 里补齐；完整版说明见 [references/skill-architecture.md](./references/skill-architecture.md)。
 
 ```mermaid
 flowchart LR
