@@ -15,6 +15,6 @@
     "node": ">=18"
   },
   "scripts": {
-    "test": "node detector/__tests__/patterns.test.js && node detector/__tests__/categories.test.js && node detector/__tests__/bilingual.test.js"
+    "test": "node detector/__tests__/patterns.test.js && node detector/__tests__/categories.test.js && node detector/__tests__/bilingual.test.js && node detector/__tests__/fixtures.test.js"
   }
 }

@@ -1,0 +1,66 @@
+{
+  "_comment": "Engine-verifiable fixtures derived from evals/benchmark.md. SF (should-fix) cases MUST be hit by the detector with score >= threshold; SNF (should-not-fix) cases MUST score below threshold. CI gate: see evals/run-eval.md. These complement the prose benchmark (human-judged) with deterministic assertions.",
+  "_sf_threshold": { "en": 20, "zh": 30 },
+  "_snf_threshold": { "en": 20, "zh": 20 },
+  "sf": [
+    {
+      "id": "SF-01",
+      "scene": "chat",
+      "lang": "zh",
+      "text": "好问题！值得注意的是，这个问题的本质在于数据库索引策略。让我来为你详细解释一下。首先，我们需要了解的是……",
+      "expect_types": ["tier1"],
+      "expect_min_score": 8,
+      "rationale": "Short chat text (46 chars); 2+ tier1 hits (opener + sycophancy) is a strong signal after log2 length normalization"
+    },
+    {
+      "id": "SF-03",
+      "scene": "public-writing",
+      "lang": "zh",
+      "text": "为了解决这一痛点，我们打造了一套全新的解决方案，旨在赋能开发者社区，助力企业实现降本增效的闭环。",
+      "expect_types": ["tier1"],
+      "expect_min_score": 30
+    },
+    {
+      "id": "SF-07",
+      "scene": "docs",
+      "lang": "en",
+      "text": "The platform serves as a testament to the transformative potential of cloud-native architecture. It showcases how cutting-edge technology can foster seamless collaboration, underscoring its pivotal role in the evolving landscape of modern development. Additional padding to clear the word count gate cleanly without adding new patterns.",
+      "expect_types": ["tier1"],
+      "expect_min_score": 20
+    },
+    {
+      "id": "SF-10",
+      "scene": "public-writing",
+      "lang": "en",
+      "text": "Great question! You're absolutely right that this is a fascinating topic. In this essay, we will explore the implications of AI-assisted coding. As we'll see, the landscape is evolving rapidly. Let's dive in!",
+      "expect_types": ["chatbot", "sycophantic"],
+      "expect_min_score": 20
+    }
+  ],
+  "snf": [
+    {
+      "id": "SNF-status",
+      "scene": "status",
+      "lang": "zh",
+      "text": "今天把连接池上限从 20 调到 100，504 先压下来了。后面再观察 24 小时，如果错误率还在 0.1% 以下就全量。Safari 那个 token 刷新的 401 还没复现，可能跟 cookie 作用域有关，明天再确认。",
+      "expect_max_score": 20,
+      "rationale": "Human technical status with protected spans (numbers/commands) — must not false-positive"
+    },
+    {
+      "id": "SNF-bugreport",
+      "scene": "chat",
+      "lang": "en",
+      "text": "The build broke again this morning. Rolled back the auth refactor and tests pass now. Still need to figure out why the token refresh path hits a 401 for users on Safari but not Firefox — probably a cookie scope issue but I want to confirm before shipping a fix.",
+      "expect_max_score": 20,
+      "rationale": "Plain human bug report — must score minimal"
+    },
+    {
+      "id": "SNF-rust-tech",
+      "scene": "docs",
+      "lang": "en",
+      "text": "Rust offers a robust and comprehensive approach to systems programming. Engineers leverage zero-cost abstractions to navigate intricate memory hierarchies without runtime overhead. The borrow checker provides meticulous compile-time guarantees. Additional technical detail about the ecosystem and toolchain maturity over recent years.",
+      "expect_max_score": 35,
+      "rationale": "Dense-jargon technical writing legitimately uses tier1 vocabulary — must not classify AI_ONLY"
+    }
+  ]
+}
