@@ -166,6 +166,46 @@ test('e2e 7.6: trinary classification always sums to 1.0', () => {
   }
 });
 
+// ─── 8. Honest gates: pin KNOWN limitations (so future fixes are deliberate) ─
+// These assert current behavior that is a deliberate (if incomplete) design
+// choice, NOT a bug. If a future change implements the fuller behavior, these
+// fail loudly — forcing the contributor to re-evaluate and update docs. This
+// is the "honest gate" pattern: known gaps get CI-locked just like features.
+
+test('e2e 8.1 [known limitation]: contextMode has 2 effective behaviors, not 4', () => {
+  // technical differs from general (skips title-case-header); marketing and
+  // personal currently behave identically to general. This is documented as a
+  // v0.1.0 boundary. If marketing/personal get differentiated, this fails and
+  // the README/contextMode table should be updated.
+  const text = 'This is significant and innovative text about a robust comprehensive system. Moreover the transformative approach navigates intricacies repeatedly today now here.';
+  const g = Huorengan.analyzeText(text, { contextMode: 'general' });
+  const m = Huorengan.analyzeText(text, { contextMode: 'marketing' });
+  const p = Huorengan.analyzeText(text, { contextMode: 'personal' });
+  assert.equal(g.score, m.score, 'marketing should match general (known limitation)');
+  assert.equal(g.score, p.score, 'personal should match general (known limitation)');
+  assert.equal(g.issues.length, m.issues.length);
+  assert.equal(g.issues.length, p.issues.length);
+});
+
+test('e2e 8.2 [known limitation]: sceneMode only differentiates T3, not T1/T2', () => {
+  // The scene×tier matrix only affects T3 (chat suppresses it). T1/T2 are
+  // surfaced identically across all 4 scenes. This is the current v0.1.0
+  // matrix granularity. If T1/T2 scene differentiation lands, update this.
+  const text = '值得注意的是，我们赋能开发者打造闭环。然而此外，显著有效全面持续地推动提升。';
+  const counts = {};
+  for (const s of ['chat', 'status', 'docs', 'public-writing']) {
+    const r = Huorengan.analyzeText(text, { sceneMode: s });
+    counts[s] = {
+      t1: r.issues.filter((i) => i.type === 'tier1').length,
+      t2: r.issues.filter((i) => i.type === 'tier2').length,
+    };
+  }
+  const t1s = new Set(Object.values(counts).map((c) => c.t1));
+  const t2s = new Set(Object.values(counts).map((c) => c.t2));
+  assert.equal(t1s.size, 1, `T1 count varies across scenes (got ${[...t1s]}) — if intended, update this gate`);
+  assert.equal(t2s.size, 1, `T2 count varies across scenes (got ${[...t2s]}) — if intended, update this gate`);
+});
+
 // ─── Report ───────────────────────────────────────────────────────
 console.log('end-to-end integration test');
 for (const [mark, name, msg] of results) {

@@ -60,6 +60,35 @@ test('voice casual drift=71 (README §加法层)', () => {
   assert.ok(readme.includes('voice.drift = 71'), 'README no longer cites drift 71');
 });
 
+// ─── Test-count lock: README's "N CI checks" must match the real total ────
+// Counts test() calls across all __tests__/*.js + fixtures SF/SNF. Prevents
+// the "99 vs 122" drift from recurring: adding/removing a test without bumping
+// README's number fails CI. The number lives in README in several forms
+// ("N 项 CI 实测" / "N CI checks" / "N 项检查"), so we extract whatever
+// integer README claims and compare.
+test('README test-count matches real test total (anti-drift lock)', () => {
+  const testDir = path.join(__dirname);
+  const files = fs.readdirSync(testDir).filter((f) => f.endsWith('.test.js'));
+  let count = 0;
+  for (const f of files) {
+    const src = fs.readFileSync(path.join(testDir, f), 'utf8');
+    // Count test(...) / test(`...`) calls in this file (each = 1 ✓ when passing)
+    const matches = src.match(/\btest\s*\(/g);
+    count += matches ? matches.length : 0;
+  }
+  // Add fixtures SF/SNF (each is one ✓ in fixtures.test.js's loop, not a test() call)
+  const fixtures = JSON.parse(
+    fs.readFileSync(path.join(__dirname, '..', '..', 'evals', 'fixtures.json'), 'utf8')
+  );
+  count += fixtures.sf.length + fixtures.snf.length;
+
+  // Extract the number README claims (any of the known phrasings).
+  const claimed = (readme.match(/(\d+)\s*(?:项 CI 实测|CI checks|项检查)/) || [])[1];
+  assert.ok(claimed, 'README no longer cites a CI-check count');
+  assert.equal(Number(claimed), count,
+    `README claims ${claimed} CI checks but the suite actually has ${count} — sync README`);
+});
+
 if (failed > 0) {
   console.error(`\n${failed} README-example check(s) failed.`);
   process.exit(1);

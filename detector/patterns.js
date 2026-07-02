@@ -566,6 +566,8 @@ function analyzeChinese(text, options = {}) {
   issues.push(...zhTok.matchPatterns(text, zhTone.LONG_ATTRIBUTIVE, 'zh-long-attributive', 'low').map((i) => ({ ...i, lang: 'zh' })));
   issues.push(...zhTok.matchPatterns(text, zhTone.BASED_ON_OPENER, 'zh-translation-opener', 'low').map((i) => ({ ...i, lang: 'zh' })));
   issues.push(...zhTok.matchPatterns(text, zhTone.VIA_TO_CONSTRUCT, 'zh-via-to', 'low').map((i) => ({ ...i, lang: 'zh' })));
+  issues.push(...zhTok.matchPatterns(text, zhTone.FOR_X_REGARD, 'zh-for-x-regard', 'low').map((i) => ({ ...i, lang: 'zh' })));
+  issues.push(...zhTok.matchPatterns(text, zhTone.IN_X_ASPECT, 'zh-in-x-aspect', 'low').map((i) => ({ ...i, lang: 'zh' })));
 
   // ── Shared: AI-tool fingerprints (language-agnostic) ───────────
   issues.push(...zhTok.matchPatterns(text, fingerprints.AI_PLACEHOLDERS, 'ai-placeholder', 'critical'));
@@ -670,5 +672,6 @@ module.exports = {
     // zh-only translation-tone types (CATEGORIES.md lang=zh)
     'zh-passive-stack': '被动语态堆砌', 'zh-long-attributive': '长定语结构',
     'zh-translation-opener': '基于/通过开头', 'zh-via-to': '通过…来…结构',
+    'zh-for-x-regard': '对于…而言', 'zh-in-x-aspect': '在…方面',
   },
 };

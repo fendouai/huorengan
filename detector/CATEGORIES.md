@@ -67,6 +67,8 @@ pattern family implemented symmetrically. Stage 1 ships the `en` column;
 | `zh-long-attributive` | 长定语结构 | Translation tone (zh-only) | zh |
 | `zh-translation-opener` | 基于/通过开头 | Translation tone (zh-only) | zh |
 | `zh-via-to` | 通过…来…结构 | Translation tone (zh-only) | zh |
+| `zh-for-x-regard` | 对于…而言 | Translation tone (zh-only) | zh |
+| `zh-in-x-aspect` | 在…方面 | Translation tone (zh-only) | zh |
 
 > **Partial map:** `smart-punct-signature` fires only on curly-quotes +
 > em-dash + Oxford comma + clean typing co-occurrence (≥80 words), never on

@@ -11,11 +11,17 @@
 'use strict';
 
 // Passive-voice stacking: 被 + verb repeated. 被动语态堆砌.
-// "系统被优化后，性能被显著提升，用户体验被大幅改善" — AI overuses 被 in Chinese.
-// Match 3+ 被-clauses in a single sentence (被 + non-terminal chars). The
-// threshold of 3 avoids flagging legitimate single/double passive use.
+// "系统被优化后，性能被显著提升，用户体验被大幅改善" — 带 ， 分隔.
+// "系统被优化后被提升被改善" — 连用无分隔符.
+// Both are AI translationese. Detection is a SENTENCE-LEVEL count: if a single
+// sentence (between 。！？) contains 3+ 被, flag it. Distance-agnostic — robust
+// to both contiguous and comma-separated forms. The 3-threshold avoids
+// flagging legitimate single/double passive use.
+//
+// NOTE: this regex matches the whole sentence; the caller emits one issue per
+// sentence, not per 被.
 const PASSIVE_STACKING = [
-  /被[^，。！？]{1,8}(?:[，、][^，。！？]*被[^，。！？]{1,8}){2,}/g,
+  /[^。！？]*(?:被[^。！？]*){3,}[。！？]/g,
 ];
 
 // Long attributive chain: 一个…的…的…. 长定语结构.

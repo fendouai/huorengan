@@ -71,6 +71,8 @@ const ISSUE_WEIGHTS = {
   'zh-long-attributive': 2,
   'zh-translation-opener': 2,
   'zh-via-to': 2,
+  'zh-for-x-regard': 2,
+  'zh-in-x-aspect': 2,
 };
 
 function deduplicateIssues(issues) {

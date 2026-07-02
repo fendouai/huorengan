@@ -10,7 +10,7 @@
 [![Node](https://img.shields.io/badge/node-%3E%3D18-brightgreen)](https://nodejs.org)
 [![Languages: zh/en](https://img.shields.io/badge/languages-zh%20%2F%20en-blue)](#)
 
-**中英双语 · 去 AI 味 + 注入人声 · 零依赖 · 99 项 CI 实测**
+**中英双语 · 去 AI 味 + 注入人声 · 零依赖 · 140 项 CI 实测**
 
 </div>
 
@@ -72,7 +72,7 @@
 
 > **关键差异**：两个父项目都把"让文本像具体某个人"列为**做不到**的事。`活人感` 的名字 (`alive`) 就是来兑现这一步的。
 
-> 📊 **17 pattern categories**（[SKILL.md](./SKILL.md) 的人读散文章节）· **48 detector types**（[CATEGORIES.md](./detector/CATEGORIES.md) 的引擎 type；散文类与 type 是多对一映射，故 17↔48 不相等）· 99 CI checks · zero dependencies
+> 📊 **17 pattern categories**（[SKILL.md](./SKILL.md) 的人读散文章节）· **48 detector types**（[CATEGORIES.md](./detector/CATEGORIES.md) 的引擎 type；散文类与 type 是多对一映射，故 17↔48 不相等）· 140 CI checks · zero dependencies
 
 ---
 
@@ -112,7 +112,7 @@ $ node -e "console.log(require('./detector/patterns.js').analyzeText(
 ```bash
 git clone https://github.com/fendouai/huorengan.git
 cd huorengan
-npm test    # 零依赖，99 项检查，Node >= 18
+npm test    # 零依赖，140 项检查，Node >= 18
 ```
 
 **先在自己的文本上试一下**（不用装任何东西，Node ≥ 18 即可）：
@@ -235,7 +235,7 @@ evals/    benchmark(70 条 SF/SNF) · voice-samples · fixtures.json(CI 闸门)
 
 | CI 检查 | 作用 |
 |---|---|
-| `npm test`（99 项） | 引擎回归 + 双语对称 + voice 三维独立 |
+| `npm test`（140 项） | 引擎回归 + 双语对称 + voice 三维独立 |
 | `check-counts.sh` | README 的"N 类"== SKILL.md 的 `###` 数 |
 | `check-policy.js` | policy 引用的 scene/tier/voice 名都存在 + matrix 全覆盖 |
 | **`fixtures.test.js`** | **70 条 benchmark 用例：SF 必命中、SNF 必不误杀** |
@@ -253,7 +253,7 @@ evals/    benchmark(70 条 SF/SNF) · voice-samples · fixtures.json(CI 闸门)
   提供工程骨架：零依赖引擎、44 类 type、CI 计数一致性、三态分类。`活人感` 的英文侧与其**字节级对齐**（7/7 差分 + 12/12 契约测试通过）。
 
 - **[`shuorenhua`](https://github.com/MrGeDiao/shuorenhua)**（MrGeDiao）
-  提供中文完整度：210+ 中文短语、19 结构反模式、scene packs、protected spans、保真回读。`活人感` 完整吸收（13 个参考文件迁移），并按 aaw 的三 tier 模型重标。
+  提供中文完整度：210+ 中文短语、19 结构反模式、scene packs、protected spans、保真回读。`活人感` 完整吸收（见 [`references/`](./references/) 目录），并按 aaw 的三 tier 模型重标。
 
 `活人感` 自己贡献的三件新事：
 1. **双语对称引擎**（同一概念中英同 type，CI 验证）
@@ -291,7 +291,7 @@ evals/    benchmark(70 条 SF/SNF) · voice-samples · fixtures.json(CI 闸门)
 | 查中文短语 | [`references/phrases-zh.md`](./references/phrases-zh.md)（210+ 条） |
 | 按场景调力度 | [`policy/matrix.toml`](./policy/matrix.toml)（scene×tier） |
 | 看人声档参数 | [`policy/voice.toml`](./policy/voice.toml) |
-| 验证引擎 | `npm test`（99 项）/ `npm run gen-fixtures`（刷 benchmark 闸门） |
+| 验证引擎 | `npm test`（140 项）/ `npm run gen-fixtures`（刷 benchmark 闸门） |
 | 装到各平台 | [`install/`](./install/)（Claude Code / Cursor / Codex / Copilot / …） |
 
 ---
@@ -307,7 +307,7 @@ evals/    benchmark(70 条 SF/SNF) · voice-samples · fixtures.json(CI 闸门)
 
 <div align="center">
 
-**99 项 CI 实测 · 48 检测类型 · 中英双语 · 零依赖**
+**140 项 CI 实测 · 48 检测类型 · 中英双语 · 零依赖**
 
 `去 AI 味` ≠ `像人写` —— `活人感` 把后半句也做了。
 
