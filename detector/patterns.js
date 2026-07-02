@@ -192,6 +192,14 @@ function analyzeEnglish(text, options = {}) {
   issues.push(...mp(text, enStruct.FORMULAIC_OPENERS, 'formulaic-opener', 'high'));
   issues.push(...mp(text, enStruct.PARENTHETICAL_HEDGE, 'parenthetical-hedge', 'medium'));
 
+  // ── Cross-lingual structural symmetry (en counterparts of zh/structures.js) ──
+  // Same `type` as the zh side so bilingual symmetry holds.
+  issues.push(...mp(text, enStruct.BINARY_CONTRAST, 'false-concession', 'medium'));
+  issues.push(...mp(text, enStruct.MECHANICAL_ORDERING, 'template-phrase', 'medium'));
+  issues.push(...mp(text, enStruct.SYMMETRY_PADDING, 'template-phrase', 'medium'));
+  issues.push(...mp(text, enStruct.VALUE_INFLATION, 'significance-inflation', 'high'));
+  issues.push(...mp(text, enStruct.SUMMARY_CLOSER, 'generic-conclusion', 'medium'));
+
   if (contextMode !== 'technical') {
     const titleHits = mp(text, [enStruct.TITLE_CASE_HEADER], 'title-case-header', 'medium');
     const filtered = titleHits.filter((h) => {

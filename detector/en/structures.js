@@ -224,6 +224,45 @@ const SOCIAL_CTA_CLOSER = [
   /\btrust\s+me,?\s+(?:on\s+this|you['’]?ll)\b/gi,
 ];
 
+// ─── Cross-lingual structural symmetry (en counterparts of zh/structures.js) ──
+// These mirror the Chinese structural anti-patterns so bilingual symmetry
+// holds: the SAME concept fires in both languages (see bilingual.test.js).
+// They use the SAME detector `type` as their zh counterparts.
+
+// Binary-contrast false drama: "It's not X, it's Y" / "Not X, but Y".
+// en counterpart of zh BINARY_CONTRAST (不是X而是Y).
+const BINARY_CONTRAST = [
+  /\bit'?s\s+not\s+(?:about|just)?\s*[\w\s]{1,30},?\s+it'?s\s+(?:about\s+)?[\w\s]{1,30}/gi,
+  /\bnot\s+[\w\s]{1,20},?\s+but\s+(?:rather\s+)?[\w\s]{1,30}/gi,
+];
+
+// Mechanical ordering: "First... Second... Finally..." / "First... Then... Lastly...".
+// en counterpart of zh MECHANICAL_ORDERING (首先…其次…最后).
+const MECHANICAL_ORDERING = [
+  /\bfirst,?\s+[^.;]{2,50}[;.]\s*[^.;]*\bsecond,?\s+[^.;]{2,50}[;.]\s*[^.;]*\b(?:finally|lastly),?/gi,
+  /\bfirst,?\s+[^.;]{2,50}[;.]\s*[^.;]*\bthen,?\s+[^.;]{2,50}[;.]\s*[^.;]*\bfinally,?/gi,
+];
+
+// Symmetry padding: "both X and Y" stacked for false balance.
+// en counterpart of zh SYMMETRY_PADDING (既要…又要).
+const SYMMETRY_PADDING = [
+  /\bboth\s+[\w\s]{1,25}\s+and\s+[\w\s]{1,25},?\s+(?:while|whilst|and)\s+(?:also\s+)?(?:both\s+)?[\w\s]{1,25}\s+and\s+[\w\s]{1,25}/gi,
+];
+
+// Value-inflation skeleton: "It's not just X, it's Y" / "more than just X".
+// en counterpart of zh VALUE_INFLATION (这不仅仅是…更是).
+const VALUE_INFLATION = [
+  /\bit'?s\s+not\s+just\s+[\w\s]{1,25},?\s+it'?s\s+[\w\s]{1,35}/gi,
+  /\bmore\s+than\s+just\s+a\s+[\w\s]{1,25},?\s+it'?s\s+a\s+[\w\s]{1,35}/gi,
+];
+
+// Summary closer (structural sentence form): "In conclusion, ..." / "To sum up, ...".
+// en counterpart of zh SUMMARY_CLOSER. (Word-level covered by TRANSITIONS +
+// GENERIC_CONCLUSIONS; this catches the full sentence-initial shape.)
+const SUMMARY_CLOSER = [
+  /\b(?:in\s+conclusion|to\s+sum\s+up|in\s+summary|to\s+summarize|all\s+in\s+all)[^.!?]{2,80}[.!?]/gi,
+];
+
 module.exports = {
   TRANSITIONS,
   CHATBOT_ARTIFACTS,
@@ -250,4 +289,10 @@ module.exports = {
   PARENTHETICAL_HEDGE,
   CONFIDENCE_CALIBRATION,
   SOCIAL_CTA_CLOSER,
+  // Cross-lingual symmetry (en counterparts of zh/structures.js)
+  BINARY_CONTRAST,
+  MECHANICAL_ORDERING,
+  SYMMETRY_PADDING,
+  VALUE_INFLATION,
+  SUMMARY_CLOSER,
 };

@@ -40,26 +40,27 @@ function test(name, fn) {
 
 console.log('Bilingual symmetry');
 
-// Cross-lingual structural patterns. The SAME concept (a summary/conclusion
-// closer) maps to DIFFERENT detector types in zh vs en — that's expected,
-// because avoid-ai-writing classifies "in conclusion" as `transition` while
-// shuorenhua classifies "综上所述" as a generic-conclusion. The symmetry
-// contract is: the concept fires in BOTH languages, not that the type string
-// matches. Each entry asserts both sides produce *some* issue.
-const CROSS_LINGUAL_CONCEPTS = [
-  {
-    concept: 'summary/conclusion closer',
-    zh: '综上所述，该方案在性能和安全性方面都表现优异。',
-    en: 'In conclusion, this approach excels in performance, security, and maintainability across the board without compromise.',
-  },
+// Cross-lingual structural patterns. Each concept now has detector parity:
+// the SAME `type` fires in both languages (en symmetry landed in stage-7 task 1).
+// This is the strong form of the bilingual contract — not just "fires in both"
+// but "fires with the same type".
+const CROSS_LINGUAL = [
+  // binary-contrast: zh "不是X而是Y" / en "It's not X, it's Y" -> false-concession
+  { type: 'false-concession',
+    zh: '这不是技术问题，而是管理问题，团队流程比代码更容易出状况。',
+    en: "It's not about the code, it's about the culture. The team matters more than the tools." },
+  // value-inflation: zh "不仅仅是…更是…" / en "not just X, it's Y" -> significance-inflation
+  { type: 'significance-inflation',
+    zh: '这不仅仅是一个产品，更是一种信念的传承，改变了整个行业。',
+    en: "It's not just a product, it's a movement that changes how we think about work today." },
 ];
 
-for (const { concept, zh, en } of CROSS_LINGUAL_CONCEPTS) {
-  test(`"${concept}" fires in both zh and en`, () => {
-    const zhIssues = Huorengan.analyzeText(zh).issues;
-    const enIssues = Huorengan.analyzeText(en).issues;
-    assert.ok(zhIssues.length > 0, `${concept}: no issues fired in zh`);
-    assert.ok(enIssues.length > 0, `${concept}: no issues fired in en`);
+for (const { type, zh, en } of CROSS_LINGUAL) {
+  test(`"${type}" fires in BOTH zh and en (symmetric type)`, () => {
+    const zhTypes = new Set(Huorengan.analyzeText(zh).issues.map((i) => i.type));
+    const enTypes = new Set(Huorengan.analyzeText(en).issues.map((i) => i.type));
+    assert.ok(zhTypes.has(type), `${type} not flagged in zh (got: ${[...zhTypes].join(',')})`);
+    assert.ok(enTypes.has(type), `${type} not flagged in en (got: ${[...enTypes].join(',')})`);
   });
 }
 
