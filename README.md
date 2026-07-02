@@ -4,6 +4,12 @@
 
 ### 别再让 AI 写得"像 AI"了——让它写得**像个人**。
 
+[![CI: detector](https://github.com/fendouai/huorengan/actions/workflows/detector-test.yml/badge.svg)](https://github.com/fendouai/huorengan/actions/workflows/detector-test.yml)
+[![CI: sync](https://github.com/fendouai/huorengan/actions/workflows/plugin-skill-sync.yml/badge.svg)](https://github.com/fendouai/huorengan/actions/workflows/plugin-skill-sync.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+[![Node](https://img.shields.io/badge/node-%3E%3D18-brightgreen)](https://nodejs.org)
+[![Languages: zh/en](https://img.shields.io/badge/languages-zh%20%2F%20en-blue)](#)
+
 **中英双语 · 去 AI 味 + 注入人声 · 零依赖 · 99 项 CI 实测**
 
 </div>
@@ -17,6 +23,24 @@
 你的文本  →  [减法: 去 AI 味]  →  [保真门: 数字/命令/术语不动]  →  [加法: 拉向人声]  →  像人写的
 ```
 
+<details>
+<summary><b>📑 目录</b></summary>
+
+- [🎯 它解决什么问题](#-它解决什么问题)
+- [⚡ 30 秒看懂它强在哪](#-30-秒看懂它强在哪)
+- [🔥 真实跑出来的证据](#-真实跑出来的证据不是-ppt)
+- [🚀 快速开始](#-快速开始)
+- [🤖 装到你的 agent](#-装到你的-agent)
+- [🧬 三个互相独立的维度](#-三个互相独立的维度)
+- [🏗️ 架构](#️-架构双语对称零依赖)
+- [🛡️ CI 把散文和引擎绑死](#️-ci-把散文说的和引擎做的绑死)
+- [📚 它站在谁的肩上](#-它站在谁的肩上)
+- [🎨 6 个人声档](#-6-个人声档每档都有真实样本参照)
+- [📖 目录导览](#-目录导览)
+- [⚠️ 它不是什么](#️-它不是什么诚实声明)
+
+</details>
+
 ---
 
 ## 🎯 它解决什么问题
@@ -28,7 +52,9 @@
 
 现有的工具要么只管英文（`avoid-ai-writing`），要么只管中文还没引擎（`shuorenhua`），**而且都明确说"不负责让文本像某个具体的人写的"**。
 
-`活人感` 是第一个**双语 + 有引擎 + 会往目标人声拉**的 skill。
+`活人感` 是已知范围内第一个**双语 + 有引擎 + 会往目标人声拉**的 skill。
+
+> 📌 **当前状态（v0.1.0）**：减法层（双语去 AI 味）+ 加法层（voice drift/建议）+ policy 数据化 + 70 条 CI 闸门已就绪。`fidelity`（保真门）目前是规则层（由模型遵守 + SNF 用例守护），提升为引擎契约字段是后续工作。详见 [`CHANGELOG.md`](./CHANGELOG.md)。
 
 ---
 
@@ -40,13 +66,13 @@
 | 检测引擎 | ✅ 44 类 | ❌ 只有散文 | ✅ **48 类 + 双语** |
 | 同一概念中英同 type | — | — | ✅ **强对称** |
 | scene×tier 策略 | 写死散文 | 写死散文 | ✅ **TOML 可审计** |
-| protected spans(数字/命令不漂) | 部分 | ✅ 完整 | ✅ **完整** |
+| protected spans(数字/命令不漂) | 部分 | ✅ 规则完整 | ✅ **规则完整**（引擎字段规划中） |
 | **往人声拉(drift+建议)** | ❌ 明说不做 | ❌ 明说不做 | ✅ **★ 核心能力** |
 | benchmark ↔ 引擎 CI 绑定 | 计数一致 | ❌ 无 | ✅ **70 条闸门** |
 
 > **关键差异**：两个父项目都把"让文本像具体某个人"列为**做不到**的事。`活人感` 的名字 (`alive`) 就是来兑现这一步的。
 
-> 📊 **17 pattern categories**（双语检测类，见 [SKILL.md](./SKILL.md)）· 48 detector types · 99 CI checks · zero dependencies
+> 📊 **17 pattern categories**（[SKILL.md](./SKILL.md) 的人读散文章节）· **48 detector types**（[CATEGORIES.md](./detector/CATEGORIES.md) 的引擎 type；散文类与 type 是多对一映射，故 17↔48 不相等）· 99 CI checks · zero dependencies
 
 ---
 
@@ -72,31 +98,31 @@ $ node -e "console.log(require('./detector/patterns.js').analyzeText(
 输入: "值得注意的是，本次架构决策需要全面重新考量。此外，实施策略要求细致的注意力。"
 目标人声: casual
 
-→ voice.drift = 85
-→ 建议: "第 1 句约 30 字，考虑在第 15 字处断开"
-        "句长变化小（CV 0.30，目标 0.55）——混入 3-8 字短句制造呼吸感"
-        "目标 voice 偏好连接词：其实、不过、反正"
+→ voice.drift = 71
+→ 建议: "句长变化小（CV 0.17，目标 0.55）——混入 3-8 字短句制造呼吸感"
+        "目标 voice 偏好连接词：其实、不过、反正——当前未出现，可酌情替换现有过渡"
 ```
 
-**不是泛泛说"你写得不像人"，而是精确到"第几句、第几字该断开"。**
+**不是泛泛说"你写得不像人"，而是精确到"句长 CV 偏离目标多少、该补哪些连接词"。**
 
 ---
 
 ## 🚀 快速开始
 
 ```bash
-git clone https://github.com/ZCodeProject/huorengan.git
+git clone https://github.com/fendouai/huorengan.git
 cd huorengan
 npm test    # 零依赖，99 项检查，Node >= 18
 ```
 
-在任何支持 SKILL.md 的 agent 里用（Claude Code / Cursor / Codex / Copilot / OpenClaw …），中英文随便说：
+**先在自己的文本上试一下**（不用装任何东西，Node ≥ 18 即可）：
 
-- 「这段去一下 AI 味」 / 「说人话一点」 / 「活人感一下」
-- "make this sound less like AI" / "rewrite in a blunt voice for LinkedIn"
-- 「按 casual 的口气改」 / "pull this toward a technical voice"
+```bash
+$ node -e "const H=require('./detector/patterns.js'); console.log(H.analyzeText('值得注意的是，我们打造了赋能开发者的方案，助力降本增效闭环。').score)"
+28  # ← 把你的话扔进去看分数
+```
 
-引擎也能直接调：
+引擎也能在程序里调——这是完整 API（`score` / `issues` / `voice.drift` / `voice.suggestions`）：
 
 ```javascript
 const Huorengan = require("./detector/patterns.js");
@@ -110,8 +136,31 @@ const r = Huorengan.analyzeText("您的文本 your text", {
 r.score              // AI 密度 0-100（唯一评分源）
 r.issues[]           // 命中的 48 类问题，带具体建议
 r.voice.drift        // ★ 离目标人声的距离 0-100（独立维度）
-r.voice.suggestions  // ★ 可执行的拉拢建议（"第 N 句在 X 字断开"）
+r.voice.suggestions  // ★ 可执行的拉拢建议
 ```
+
+> 📌 `fidelity`（保真门）目前是规则层，还**不是** `analyzeText` 的返回字段——见下方[三维说明](#-三个互相独立的维度)。
+
+---
+
+## 🤖 装到你的 agent
+
+绝大多数人装这个 skill 不是为了跑 `npm test`，是为了在 agent 里用。`活人感` 在任何支持 [agentskills.io](https://agentskills.io) SKILL.md 格式的工具里都能跑：
+
+| Agent | 怎么装 |
+|---|---|
+| **Claude Code** | 把 `SKILL.md` + `references/` + `policy/` 放进 `.claude/skills/huorengan/`；详见 [`install/claude-code.md`](./install/claude-code.md) |
+| **Cursor** | 用 [`cursor-rules/huorengan.mdc`](./cursor-rules/huorengan.mdc)，放进 `.cursor/rules/` |
+| **Codex / OpenClaw / Hermes** | 指向仓库根，`SKILL.md` frontmatter 自带 openclaw 元数据 |
+| **Copilot / Windsurf / Cline** | 把 `SKILL.md` + `references/` + `policy/` 放进各工具的 skills/instructions 目录 |
+
+装好后中英文随便说就行，agent 会自动选模式：
+
+- 「这段去一下 AI 味」 / 「说人话一点」 / 「活人感一下」
+- "make this sound less like AI" / "rewrite in a blunt voice for LinkedIn"
+- 「按 casual 的口气改」 / "pull this toward a technical voice"
+
+完整平台说明见 [`install/`](./install/)。
 
 ---
 
@@ -119,19 +168,39 @@ r.voice.suggestions  // ★ 可执行的拉拢建议（"第 N 句在 X 字断开
 
 这是 `活人感` 的工程灵魂——**绝不把三件事揉成一个分数**：
 
-| 维度 | 衡量什么 | 层 |
-|---|---|---|
-| `score` | AI 密度 0-100 | **减法**（去味） |
-| `fidelity` | 保真门（数字/命令/术语有没有漂） | 安全（保真） |
-| `voice.drift` | 离目标人声多远 0-100 | **★ 加法**（注入人声） |
+| 维度 | 衡量什么 | 层 | 状态 |
+|---|---|---|---|
+| `score` | AI 密度 0-100 | **减法**（去味） | ✅ 已实现 |
+| `fidelity` | 保真门（数字/命令/术语有没有漂） | 安全（保真） | 🚧 规划中（见下） |
+| `voice.drift` | 离目标人声多远 0-100 | **★ 加法**（注入人声） | ✅ 已实现 |
 
-一篇技术文档可能 `score=0`（很干净）但 `voice.drift=80`（离 casual 远）——这是正常的，说明该换 technical 档，**不是文档写得差**。三者独立，由消费者决定怎么组合。
+> **关于 `fidelity` 的诚实说明**：保真（数字/命令/术语/报错不漂）目前在
+> [`references/protected-spans.md`](./references/protected-spans.md) 里以**规则**形式存在，
+> 由模型在改写时遵守；它**还不是一个独立的引擎返回字段**（`patterns.js` 注释标
+> `[stage 2+]`）。误杀防护靠 `references/severity.md` + `evals/benchmark.md` 里的 SNF
+> 用例 + 70 条 `fixtures.json` CI 闸门实现。把 fidelity 提升为引擎契约字段是后续工作。
+
+一篇技术文档可能 `score=0`（很干净）但 `voice.drift=80`（离 casual 远）——这是正常的，说明该换 technical 档，**不是文档写得差**。`score` 和 `voice.drift` 是独立的已实现维度，由消费者决定怎么组合。
 
 详见 [`references/voice-contract.md`](./references/voice-contract.md)。
 
 ---
 
 ## 🏗️ 架构（双语对称，零依赖）
+
+```mermaid
+flowchart LR
+    TXT["你的文本<br/>zh / en / mixed"] --> ROUTER["core/router<br/>按 CJK 占比分发"]
+    ROUTER --> SUB{语言}
+    SUB -->|zh| ZH["zh/<br/>词汇·结构·翻译腔·tokenizer"]
+    SUB -->|en| EN["en/<br/>词汇·结构·tokenizer"]
+    ZH --> CORE
+    EN --> CORE
+    CORE["core/<br/>normalize · fingerprints<br/>stylometry · scoring<br/>trinary · policy · ★voice"] --> OUT["{score, issues[],<br/>voice.drift,<br/>voice.suggestions[]}<br/>+ trinary classification"]
+    OUT -.->|"fidelity: 规则层<br/>(SNF 用例守护)"| NOTE["数字/命令/术语不漂"]
+    style CORE fill:#e8f5e9
+    style NOTE fill:#fff3e0,stroke-dasharray: 5 5
+```
 
 ```text
 detector/
@@ -140,7 +209,7 @@ detector/
 │   ├── router           #   zh/en 按 CJK 占比分发
 │   ├── normalize.js     #   绕过技巧清理（零宽字符/同形字/角色扮演标记）
 │   ├── fingerprints.js  #   AI 工具指纹（占位符/citation/UTM）
-│   ├── scoring.js       #   ★ 唯一评分源（score / fidelity / drift 分离）
+│   ├── scoring.js       #   ★ 唯一评分源（score 与 voice.drift 分离）
 │   ├── trinary.js       #   FN 偏置的 HUMAN/MIXED/AI 三态分类
 │   ├── policy.js        #   加载 policy/*.toml，驱动 scene×tier
 │   └── voice.js         #   ★ 加法层：指纹 → drift → 具体建议
@@ -149,8 +218,8 @@ detector/
 └── CATEGORIES.md        # 48-type ↔ SKILL.md ↔ 语言 反漂移契约
 
 policy/   scenes · tiers · matrix(scene×tier) · voice —— TOML，CI 校验
-references/   protected-spans · positive-style · voice-contract · translation-tone
-              · phrases-{zh,en} · structures · scene-packs · …（13 个参考文件）
+references/   见 [`references/`](./references/) 目录（protected-spans / positive-style /
+              voice-contract / translation-tone / phrases-{zh,en} / structures / scene-packs …）
 evals/    benchmark(70 条 SF/SNF) · voice-samples · fixtures.json(CI 闸门)
 ```
 
@@ -242,6 +311,6 @@ evals/    benchmark(70 条 SF/SNF) · voice-samples · fixtures.json(CI 闸门)
 
 `去 AI 味` ≠ `像人写` —— `活人感` 把后半句也做了。
 
-MIT License · 欢迎贡献（见 [`CONTRIBUTING.md`](./CONTRIBUTING.md)）
+MIT License · 欢迎贡献（见 [`CONTRIBUTING.md`](./CONTRIBUTING.md)）· [`CHANGELOG.md`](./CHANGELOG.md)
 
 </div>

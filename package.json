@@ -5,7 +5,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/ZCodeProject/huorengan.git"
+    "url": "https://github.com/fendouai/huorengan.git"
   },
   "main": "detector/patterns.js",
   "files": [
@@ -15,7 +15,7 @@
     "node": ">=18"
   },
   "scripts": {
-    "test": "node detector/__tests__/patterns.test.js && node detector/__tests__/categories.test.js && node detector/__tests__/bilingual.test.js && node detector/__tests__/fixtures.test.js",
+    "test": "node detector/__tests__/patterns.test.js && node detector/__tests__/categories.test.js && node detector/__tests__/bilingual.test.js && node detector/__tests__/fixtures.test.js && node detector/__tests__/readme-examples.test.js",
     "gen-fixtures": "node scripts/gen-fixtures.js"
   }
 }

@@ -4,7 +4,7 @@
 
 ```bash
 # Clone the repo
-git clone https://github.com/ZCodeProject/huorengan.git
+git clone https://github.com/fendouai/huorengan.git
 cd huorengan
 
 # Verify the engine works (zero dependencies, needs only Node >= 18)
@@ -28,7 +28,7 @@ cp -R /path/to/huorengan/policy .claude/skills/huorengan/
 
 ```bash
 # In Claude Code, add the marketplace then install the plugin
-/plugin marketplace add ZCodeProject/huorengan
+/plugin marketplace add fendouai/huorengan
 /plugin install huorengan
 ```
 
