@@ -15,7 +15,7 @@
     "node": ">=18"
   },
   "scripts": {
-    "test": "node detector/__tests__/patterns.test.js && node detector/__tests__/categories.test.js && node detector/__tests__/bilingual.test.js && node detector/__tests__/fixtures.test.js && node detector/__tests__/readme-examples.test.js",
+    "test": "node detector/__tests__/patterns.test.js && node detector/__tests__/categories.test.js && node detector/__tests__/bilingual.test.js && node detector/__tests__/fixtures.test.js && node detector/__tests__/readme-examples.test.js && node detector/__tests__/e2e.test.js",
     "gen-fixtures": "node scripts/gen-fixtures.js"
   }
 }
