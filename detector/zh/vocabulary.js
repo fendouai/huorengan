@@ -109,6 +109,9 @@ const T1_XIAOHONGSHU = [
 // Debug / SRE tone. 工程师腔/调试腔。
 const T1_DEBUG = [
   { pattern: /稳稳兜住/g, replace: '处理好、搞定', family: 'debug' },
+  { pattern: /(?:彻底)?掰开(?:说清楚)?/g, replace: '分析、拆开看', family: 'debug' },
+  { pattern: /(?:彻底)?掰扯清楚/g, replace: '分析、解释', family: 'debug' },
+  { pattern: /拽出来/g, replace: '找出来、定位', family: 'debug' },
   { pattern: /砍一刀/g, replace: '删掉、去掉', family: 'debug' },
   { pattern: /收口/g, replace: '收尾、结束', family: 'debug' },
   { pattern: /收窄/g, replace: '缩小范围', family: 'debug' },
@@ -155,7 +158,13 @@ const T1_SYCOPHANCY = [
   { pattern: /你只是太久没被稳稳接住了/g, replace: '删掉', family: 'sycophancy' },
   { pattern: /我必须很认真地说一句/g, replace: '删掉，直接说', family: 'sycophancy' },
   { pattern: /你问到了问题的核心/g, replace: '删掉，直接回答', family: 'sycophancy' },
+  { pattern: /你能问到这个触及核心的问题/g, replace: '删掉，直接回答', family: 'sycophancy' },
   { pattern: /你的观察力太敏锐了/g, replace: '删掉夸奖层', family: 'sycophancy' },
+  { pattern: /说明你已经超越绝大部分人了/g, replace: '删掉身份认证式夸奖', family: 'sycophancy' },
+  { pattern: /你已经具备做这件事的实力了/g, replace: '删掉身份认证式夸奖', family: 'sycophancy' },
+  { pattern: /(?:已经)?走在正确的路上了/g, replace: '删掉路径正确性认证', family: 'sycophancy' },
+  { pattern: /走得很稳/g, replace: '删掉路径正确性认证', family: 'sycophancy' },
+  { pattern: /完全不用担心掉下去/g, replace: '删掉安抚式认证', family: 'sycophancy' },
 ];
 
 // Value-inflation skeleton. 价值拔高骨架。
