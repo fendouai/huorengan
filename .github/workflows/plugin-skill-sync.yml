@@ -1,0 +1,55 @@
+name: plugin-skill-sync
+
+on:
+  pull_request:
+    paths:
+      - "SKILL.md"
+      - "README.md"
+      - "plugins/**"
+      - ".claude-plugin/**"
+      - "scripts/**"
+      - "policy/**"
+      - "detector/CATEGORIES.md"
+  push:
+    branches: [main]
+    paths:
+      - "SKILL.md"
+      - "README.md"
+      - "plugins/**"
+      - ".claude-plugin/**"
+      - "scripts/**"
+      - "policy/**"
+      - "detector/CATEGORIES.md"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "20"
+
+      - name: Validate manifest JSON
+        run: |
+          python3 -m json.tool .claude-plugin/marketplace.json > /dev/null
+          python3 -m json.tool plugins/huorengan/.claude-plugin/plugin.json > /dev/null
+
+      - name: Check README pattern count matches SKILL.md
+        run: bash scripts/check-counts.sh
+
+      - name: Check policy ↔ engine alignment
+        run: node scripts/check-policy.js
+
+      - name: Regenerate bundled skill + check version
+        run: bash scripts/sync-plugin-skill.sh
+
+      - name: Fail if the bundled skill drifted from SKILL.md
+        run: |
+          if ! git diff --quiet; then
+            echo "::error::plugins/huorengan/skills/huorengan/SKILL.md is out of sync with the root SKILL.md."
+            echo "Run 'bash scripts/sync-plugin-skill.sh' and commit the result."
+            git --no-pager diff --stat
+            exit 1
+          fi
+          echo "bundled skill is in sync"

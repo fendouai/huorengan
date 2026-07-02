@@ -1,0 +1,20 @@
+{
+  "name": "huorengan-detector",
+  "version": "0.1.0",
+  "description": "Bilingual (zh/en) detection + voice engine for the huorengan skill — removes AI tone and pulls text toward a target human voice. Zero-dependency, runs in Node >=18 and the browser.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ZCodeProject/huorengan.git"
+  },
+  "main": "detector/patterns.js",
+  "files": [
+    "detector"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node detector/__tests__/patterns.test.js && node detector/__tests__/categories.test.js && node detector/__tests__/bilingual.test.js"
+  }
+}

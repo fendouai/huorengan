@@ -1,0 +1,10 @@
+{
+  "name": "huorengan-detector",
+  "version": "0.1.0",
+  "description": "Bilingual (zh/en) detection + voice engine for the huorengan skill — zero-dependency, runs in Node >=18 and the browser.",
+  "license": "MIT",
+  "main": "patterns.js",
+  "engines": {
+    "node": ">=18"
+  }
+}

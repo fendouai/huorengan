@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "huorengan-skills",
+  "description": "huorengan public Claude Code / Cowork skills — bilingual (zh/en) AI-tone removal with human-voice injection.",
+  "owner": {
+    "name": "huorengan contributors"
+  },
+  "plugins": [
+    {
+      "name": "huorengan",
+      "source": "./plugins/huorengan",
+      "description": "Audit & rewrite zh/en content to remove AI tone, then pull it toward a target human voice. Supports detect-only and edit-in-place modes, scene packs, protected spans, and voice profiles.",
+      "category": "productivity",
+      "keywords": ["writing", "editing", "ai-detection", "humanize", "bilingual", "voice"]
+    }
+  ]
+}

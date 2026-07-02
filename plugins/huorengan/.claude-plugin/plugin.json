@@ -1,0 +1,9 @@
+{
+  "name": "huorengan",
+  "description": "Audit & rewrite zh/en content to remove AI tone, then pull it toward a target human voice. Supports detect-only and edit-in-place modes, scene packs, protected spans, and voice profiles.",
+  "version": "0.1.0",
+  "homepage": "https://github.com/ZCodeProject/huorengan",
+  "repository": "https://github.com/ZCodeProject/huorengan",
+  "license": "MIT",
+  "keywords": ["writing", "editing", "ai-detection", "humanize", "bilingual", "voice"]
+}
