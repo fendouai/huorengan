@@ -1,0 +1,76 @@
+---
+description: Audit and rewrite Chinese or English content to remove AI tone, then pull it toward a target human voice. Activate whenever editing prose-heavy files (Markdown, docs, blog posts, READMEs, release notes, emails, 公众号/小红书/issue 回复). Cursor port of the huorengan skill. See https://github.com/ZCodeProject/huorengan.
+globs: ["**/*.md", "**/*.mdx", "**/*.txt", "**/*.rst", "**/*.adoc"]
+alwaysApply: false
+---
+
+# 活人感 huorengan — Audit, Rewrite & Re-voice / 审稿、改写与注入人声
+
+> Subtraction + addition. First remove the "dead" (AI tone), then inject the
+> "alive" (a target human voice). 减法 + 加法：先去掉「死」，再注入「活」。
+
+Bilingual (zh/en) skill built on the engineering standard of `avoid-ai-writing`
+with the Chinese completeness of `shuorenhua`.
+
+## What this is and isn't / 是什么、不是什么
+
+A **writing-quality tool**, not a verdict. The patterns are statistically more
+common in LLM output, but humans under deadline pressure, in unfamiliar genres,
+or writing in a second language produce the same shapes. Signals, not proof.
+
+写作质量工具，不是判决。这些模式在 LLM 输出里更常见，但赶稿的人、写不熟悉的
+体裁、用第二语言写作的人也会写出同样的形状。是信号，不是证据。
+
+## Modes / 模式
+
+- **`rewrite`** (默认) — 标记 AI 味并改写，再按目标人声拉拢。
+- **`detect`** — 只标记不改写。
+- **`edit`** — 就地最小改动。
+
+所有模式第一步先做 **protected-spans 识别**（数字、命令、路径、报错、引用不能漂）。
+触发词：「去 AI 味」「说人话」「活人感」「像个人写的」；"remove AI-isms" "sound human" "less like a template"。
+
+## The three dimensions / 三个维度（互相独立）
+
+| 维度 | 含义 | 来源 |
+|---|---|---|
+| `score` | AI 密度 0-100 | 减法层（去味） |
+| `fidelity` | 保真门（数字/命令/术语不漂） | shuorenhua |
+| `voice.drift` | 离目标 voice 的距离 0-100 | ★ 加法层（注入人声） |
+
+三者永远不互相折算。先看 score 去味，过 fidelity 门，再按 voice 拉拢。
+
+## Workflow / 工作流
+
+1. 判场景：`chat / status / docs / public-writing`（policy/matrix.toml 按 scene×tier 调整）
+2. 划 protected spans（先保护，再改写）
+3. 判 tier：T1（默认替换）/ T2（同段聚集）/ T3（密度过高）
+4. 减法：按 [references/](../references/) 去味（phrases-zh/en, structures, translation-tone）
+5. 加法（voiceMode≠none）：按目标 voice 算 drift + 给具体拉拢建议
+6. 回读：保真回读（5 项）+ 残留味回读
+
+## Voice profiles / 人声档
+
+`none`（纯减法）/ `casual` / `professional` / `technical` / `warm` / `blunt` /
+`custom`（从作者样本校准）。见 [policy/voice.toml](../policy/voice.toml)。
+
+## Scene packs / 场景包
+
+README / release-note / forum-post / issue-reply 四个可发布子场景，见
+[references/scene-packs.md](../references/scene-packs.md)。
+
+## Detector / 检测引擎
+
+零依赖 JS 引擎（Node ≥18 + 浏览器），44+4 个 type，双语对称。
+```js
+const Huorengan = require("./detector/patterns.js");
+const r = Huorengan.analyzeText("您的文本 your text", {
+  contextMode: "general", sceneMode: "docs", voiceMode: "casual"
+});
+// r.score (AI density) | r.issues[] | r.voice.drift | r.voice.suggestions[]
+```
+
+## Related work / 相关项目
+
+- `avoid-ai-writing` (conorbronsdon) — 工程模板 + 英文检测引擎
+- `shuorenhua` (MrGeDiao) — 中文规则完整度 + 场景包 + protected spans
