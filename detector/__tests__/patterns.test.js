@@ -133,6 +133,32 @@ test('language router dispatches zh vs en correctly', () => {
   assert.notEqual(enR.stats.lang, 'zh', 'English text not routed to zh');
 });
 
+test('scene policy suppresses T3 in chat mode (matrix.toml)', () => {
+  // Text dense in T3 words (significant/innovative) — would surface T3 by default.
+  const t3text = 'This is significant and innovative. The significant innovation is significant. We see significant innovative approaches that are significant across the board repeatedly today and again.';
+  const defaultR = Huorengan.analyzeText(t3text);
+  const chatR = Huorengan.analyzeText(t3text, { sceneMode: 'chat' });
+  // Default surfaces T3; chat suppresses it per matrix.toml [chat] T3="suppress"
+  const defaultT3 = defaultR.issues.filter((i) => i.type === 'tier3').length;
+  const chatT3 = chatR.issues.filter((i) => i.type === 'tier3').length;
+  assert.ok(defaultT3 >= 1, `default should surface T3, got ${defaultT3}`);
+  assert.equal(chatT3, 0, `chat should suppress T3, got ${chatT3}`);
+  assert.equal(chatR.stats.sceneMode, 'chat', 'sceneMode recorded in stats');
+});
+
+test('scene policy keeps T3 in public-writing mode', () => {
+  const t3text = 'This is significant and innovative. The significant innovation is significant. We see significant innovative approaches that are significant across the board repeatedly today and again.';
+  const pubR = Huorengan.analyzeText(t3text, { sceneMode: 'public-writing' });
+  const pubT3 = pubR.issues.filter((i) => i.type === 'tier3').length;
+  assert.ok(pubT3 >= 1, `public-writing should keep T3, got ${pubT3}`);
+});
+
+test('invalid sceneMode falls back to null (no suppression)', () => {
+  const r = Huorengan.analyzeText('Some ordinary prose about a build that broke and got fixed today. ', {});
+  const badR = Huorengan.analyzeText('Some ordinary prose about a build that broke and got fixed today. ', { sceneMode: 'nonexistent' });
+  assert.equal(badR.stats.sceneMode, null, 'invalid sceneMode coerced to null');
+});
+
 if (failed > 0) {
   console.error(`\n${failed} test(s) failed`);
   process.exit(1);

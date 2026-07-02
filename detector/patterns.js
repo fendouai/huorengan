@@ -26,9 +26,24 @@ const { normalizeText } = require('./core/normalize');
 const fingerprints = require('./core/fingerprints');
 const scoring = require('./core/scoring');
 const { buildSentenceRegions, classifyTrinary } = require('./core/trinary');
+const policy = require('./core/policy');
 
 const MAX_WORDS = 10000;
 const VALID_CONTEXT_MODES = new Set(['general', 'technical', 'marketing', 'personal']);
+const VALID_SCENE_MODES = new Set(['chat', 'status', 'docs', 'public-writing']);
+
+// Apply the scene×tier matrix to the issue list: suppress tiers the policy
+// marks 'suppress' for the given scene. Pure filter — does not change scoring
+// of surviving issues, so the one-scorer contract holds.
+function applyScenePolicy(issues, sceneMode) {
+  if (!sceneMode) return issues;
+  return issues.filter((i) => {
+    if (i.type === 'tier1') return policy.shouldSurfaceTier(sceneMode, 'T1');
+    if (i.type === 'tier2') return policy.shouldSurfaceTier(sceneMode, 'T2');
+    if (i.type === 'tier3') return policy.shouldSurfaceTier(sceneMode, 'T3');
+    return true; // non-tier issues always surface
+  });
+}
 
 function buildV2Defaults(classification, confidence) {
   const probs = classification === 'HUMAN_ONLY'
@@ -61,6 +76,7 @@ function analyzeEnglish(text, options = {}) {
   const requestedMode = options.contextMode || 'general';
   const contextMode = VALID_CONTEXT_MODES.has(requestedMode) ? requestedMode : 'general';
   const contextModeFallback = requestedMode !== contextMode ? requestedMode : null;
+  const sceneMode = VALID_SCENE_MODES.has(options.sceneMode) ? options.sceneMode : null;
 
   // Pre-pass: strip Markdown blockquotes before scoring.
   let quotedLines = 0;
@@ -393,7 +409,11 @@ function analyzeEnglish(text, options = {}) {
   }
 
   // ── Score from the deduped issue list ───────────────────────
-  const deduped = scoring.deduplicateIssues(issues);
+  let deduped = scoring.deduplicateIssues(issues);
+  // Apply scene×tier matrix: suppress tiers the policy marks 'suppress' for
+  // the active scene. Done after dedup, before scoring, so suppressed issues
+  // neither surface nor contribute to the score.
+  if (sceneMode) deduped = applyScenePolicy(deduped, sceneMode);
   let rawScore = 0;
   for (const issue of deduped) {
     rawScore += scoring.ISSUE_WEIGHTS[issue.type] ?? 2;
@@ -424,7 +444,7 @@ function analyzeEnglish(text, options = {}) {
     stats: {
       wordCount, tier1Count, tier2Count, tier2Clusters, tier3Count, tier3Flags,
       patternCount: deduped.length - tier1Count - tier2Count - tier3Count,
-      contextMode, contextModeFallback,
+      contextMode, contextModeFallback, sceneMode,
       normalization: norm.flags, quotedLines,
       unmappedHighlights: regions._unmapped ?? 0,
       denseAIVocab, tier1Distinct,
@@ -445,6 +465,7 @@ function analyzeChinese(text, options = {}) {
   const requestedMode = options.contextMode || 'general';
   const contextMode = VALID_CONTEXT_MODES.has(requestedMode) ? requestedMode : 'general';
   const contextModeFallback = requestedMode !== contextMode ? requestedMode : null;
+  const sceneMode = VALID_SCENE_MODES.has(options.sceneMode) ? options.sceneMode : null;
 
   // Pre-pass: strip Markdown blockquotes.
   let quotedLines = 0;
@@ -557,7 +578,9 @@ function analyzeChinese(text, options = {}) {
   }
 
   // ── Score from the deduped issue list (same scorer as en) ──────
-  const deduped = scoring.deduplicateIssues(issues);
+  let deduped = scoring.deduplicateIssues(issues);
+  // Apply scene×tier matrix (same as en — shared core/policy).
+  if (sceneMode) deduped = applyScenePolicy(deduped, sceneMode);
   let rawScore = 0;
   for (const issue of deduped) {
     rawScore += scoring.ISSUE_WEIGHTS[issue.type] ?? 2;
@@ -590,7 +613,7 @@ function analyzeChinese(text, options = {}) {
       wordCount, charCountZh: zhTok.countCjkChars(text),
       tier1Count, tier2Count, tier2Clusters, tier3Count, tier3Flags,
       patternCount: deduped.length - tier1Count - tier2Count - tier3Count,
-      contextMode, contextModeFallback,
+      contextMode, contextModeFallback, sceneMode,
       normalization: norm.flags, quotedLines,
       unmappedHighlights: regions._unmapped ?? 0,
       denseAIVocab, tier1Distinct, lang: 'zh',
