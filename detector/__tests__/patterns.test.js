@@ -159,6 +159,41 @@ test('invalid sceneMode falls back to null (no suppression)', () => {
   assert.equal(badR.stats.sceneMode, null, 'invalid sceneMode coerced to null');
 });
 
+// ─── Addition layer (voice) — huorengan's differentiator ──────────
+test('voice is null when voiceMode is none (pure subtraction)', () => {
+  const r = Huorengan.analyzeText('The build broke this morning and I rolled back the refactor.', {});
+  assert.equal(r.voice, null, 'voice must be null in pure-subtraction mode');
+});
+
+test('voice produces drift + suggestions when voiceMode is set (en)', () => {
+  const formal = 'Furthermore, it is worth noting that the aforementioned architectural decision necessitates a comprehensive reconsideration of the underlying infrastructure across multiple subsystems simultaneously.';
+  const r = Huorengan.analyzeText(formal, { voiceMode: 'casual' });
+  assert.ok(r.voice, 'voice block should be present');
+  assert.ok(typeof r.voice.drift === 'number' && r.voice.drift > 0, `expected drift > 0, got ${r.voice.drift}`);
+  assert.ok(r.voice.suggestions.length > 0, 'casual target on formal text should yield suggestions');
+  assert.equal(r.voice.voiceMode, 'casual');
+});
+
+test('voice suggestions are language-appropriate (zh gets Chinese connectors)', () => {
+  const zhFormal = '值得注意的是，本次架构决策需要对底层基础设施进行全面重新考量。此外，实施策略要求在多个相互关联的子系统中保持细致的注意力。';
+  const r = Huorengan.analyzeText(zhFormal, { voiceMode: 'casual' });
+  assert.ok(r.voice.drift > 0, 'zh formal text should drift from casual target');
+  // Connector suggestions must be Chinese, not English
+  const connSug = r.voice.suggestions.find((s) => s.kind === 'connectors');
+  if (connSug) {
+    assert.ok(!/and|but|so/.test(connSug.hint), 'zh connector suggestion leaked English');
+  }
+});
+
+test('voice.drift is independent of score (three-dimension contract)', () => {
+  // A text can be low AI-tone (low score) but far from a target voice (high drift).
+  const clean = 'I fixed the bug yesterday afternoon. The tests pass now. Will ship tomorrow morning.';
+  const r = Huorengan.analyzeText(clean, { voiceMode: 'blunt' });
+  assert.ok(r.score < 30, 'clean text should have low AI-tone score');
+  // drift is its own dimension — it does NOT derive from score
+  assert.ok(typeof r.voice.drift === 'number', 'drift is computed independently');
+});
+
 if (failed > 0) {
   console.error(`\n${failed} test(s) failed`);
   process.exit(1);

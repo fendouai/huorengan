@@ -23,7 +23,8 @@ sentence_len_target = 12
 sentence_len_cv = 0.55
 contraction_rate = 0.6
 first_person_ok = true
-connector_set = ["and", "but", "so", "其实", "不过", "反正"]
+connector_set_en = ["and", "but", "so"]
+connector_set_zh = ["其实", "不过", "反正"]
 
 [professional]
 # Active voice, one concrete claim per paragraph, explicit ask. LinkedIn/email.
@@ -31,7 +32,8 @@ sentence_len_target = 16
 sentence_len_cv = 0.40
 contraction_rate = 0.2
 first_person_ok = true
-connector_set = ["and", "however", "therefore", "同时", "因此", "不过"]
+connector_set_en = ["and", "however", "therefore"]
+connector_set_zh = ["同时", "因此", "不过"]
 
 [technical]
 # Plain copulatives, one idea per sentence, jargon OK if defined. Docs/tech blog.
@@ -39,7 +41,8 @@ sentence_len_target = 18
 sentence_len_cv = 0.35
 contraction_rate = 0.1
 first_person_ok = false
-connector_set = ["and", "or", "since", "thus", "因此", "所以", "由于"]
+connector_set_en = ["and", "or", "since", "thus"]
+connector_set_zh = ["因此", "所以", "由于"]
 
 [warm]
 # Direct "you", acknowledge reader, unhurried cadence. Mentorship/onboarding.
@@ -47,7 +50,8 @@ sentence_len_target = 17
 sentence_len_cv = 0.45
 contraction_rate = 0.4
 first_person_ok = true
-connector_set = ["and", "you know", "其实", "你看", "不过"]
+connector_set_en = ["and", "you know"]
+connector_set_zh = ["其实", "你看", "不过"]
 
 [blunt]
 # Lead with the claim, near-zero hedging, short declaratives. Memos/hard feedback.
@@ -55,7 +59,8 @@ sentence_len_target = 10
 sentence_len_cv = 0.60
 contraction_rate = 0.3
 first_person_ok = true
-connector_set = ["but", "so", "但是", "所以", "反正"]
+connector_set_en = ["but", "so"]
+connector_set_zh = ["但是", "所以", "反正"]
 
 [custom]
 # Calibrated from a user-supplied sample at runtime; no static targets here.

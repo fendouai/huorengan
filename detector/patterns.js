@@ -27,6 +27,7 @@ const fingerprints = require('./core/fingerprints');
 const scoring = require('./core/scoring');
 const { buildSentenceRegions, classifyTrinary } = require('./core/trinary');
 const policy = require('./core/policy');
+const { analyzeVoice } = require('./core/voice');
 
 const MAX_WORDS = 10000;
 const VALID_CONTEXT_MODES = new Set(['general', 'technical', 'marketing', 'personal']);
@@ -447,12 +448,15 @@ function analyzeEnglish(text, options = {}) {
       contextMode, contextModeFallback, sceneMode,
       normalization: norm.flags, quotedLines,
       unmappedHighlights: regions._unmapped ?? 0,
-      denseAIVocab, tier1Distinct,
+      denseAIVocab, tier1Distinct, voiceMode: options.voiceMode || 'none',
     },
     document_classification: trinary.classification,
     class_probabilities: trinary.probabilities,
     confidence_category: trinary.confidence,
     highlight_sentence_for_ai: regions,
+    // ★ Addition layer: null when voiceMode==='none' (pure subtraction).
+    // Independent dimension — never folded into score or fidelity.
+    voice: analyzeVoice(text, 'en', options),
   };
 }
 
@@ -616,12 +620,14 @@ function analyzeChinese(text, options = {}) {
       contextMode, contextModeFallback, sceneMode,
       normalization: norm.flags, quotedLines,
       unmappedHighlights: regions._unmapped ?? 0,
-      denseAIVocab, tier1Distinct, lang: 'zh',
+      denseAIVocab, tier1Distinct, lang: 'zh', voiceMode: options.voiceMode || 'none',
     },
     document_classification: trinary.classification,
     class_probabilities: trinary.probabilities,
     confidence_category: trinary.confidence,
     highlight_sentence_for_ai: regions,
+    // ★ Addition layer (zh): same contract as en — independent dimension.
+    voice: analyzeVoice(text, 'zh', options),
   };
 }
 
