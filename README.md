@@ -55,6 +55,8 @@ Common targets:
 - Compute `voice.drift` separately from `score`, with concrete pull suggestions.
 - Teach the skill through scene packs, examples, checklists, and evals, not just detector rules.
 
+> 📊 **17 pattern categories** in [SKILL.md](./SKILL.md) (the human-readable prose sections) map many-to-one onto **50 detector types** in [CATEGORIES.md](./detector/CATEGORIES.md) (the engine's programmatic `type`s) — so the two counts are intentionally unequal.
+
 ## Quick Example
 
 ```bash

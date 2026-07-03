@@ -1,11 +1,17 @@
 ---
 name: huorengan
+slug: huorengan
 description: Audit and rewrite Chinese or English content to remove AI tone ("AI-isms"), then pull it toward a target human voice. Use this skill when asked to "remove AI tone," "sound human," "去 AI 味," "说人话," "活人感," "make this sound like a real person," or "less like a template." Bilingual (zh/en), with detect-only, edit-in-place modes, scene packs, protected spans, and voice profiles.
 version: 0.1.0
 license: MIT
 compatibility: Any AI coding assistant that supports agentskills.io SKILL.md format (Claude Code, Cursor, VS Code Copilot, Hermes, OpenHands) or OpenClaw. No external tools or APIs required.
 metadata:
-  tags: writing editing voice quality bilingual
+  tags:
+    - writing
+    - editing
+    - voice
+    - quality
+    - bilingual
   agentskills_spec: "1.0"
   openclaw:
     emoji: "\u270D\uFE0F"
