@@ -1,11 +1,17 @@
 ---
 name: huorengan
+slug: huorengan
 description: Audit and rewrite Chinese or English content to remove AI tone ("AI-isms"), then pull it toward a target human voice. Use this skill when asked to "remove AI tone," "sound human," "去 AI 味," "说人话," "活人感," "make this sound like a real person," or "less like a template." Bilingual (zh/en), with detect-only, edit-in-place modes, scene packs, protected spans, and voice profiles.
 version: 0.1.0
 license: MIT
 compatibility: Any AI coding assistant that supports agentskills.io SKILL.md format (Claude Code, Cursor, VS Code Copilot, Hermes, OpenHands) or OpenClaw. No external tools or APIs required.
 metadata:
-  tags: writing editing voice quality bilingual
+  tags:
+    - writing
+    - editing
+    - voice
+    - quality
+    - bilingual
   agentskills_spec: "1.0"
   openclaw:
     emoji: "\u270D\uFE0F"
@@ -39,6 +45,30 @@ same shapes. Signals, not proof.
 Every mode runs **protected-spans detection first** — version numbers,
 commands, paths, errors, quotes must not drift.
 所有模式第一步先做 protected-spans 识别。
+
+## Working style / 交互方式
+
+Work like an editor, not a slogan filter. The goal is not just to delete
+AI-looking phrases, but to help the user end up with text they can actually
+send.
+
+像编辑一样工作，不像关键词过滤器。目标不只是删掉 AI 套话，而是帮用户拿到一版真的能发出去的文本。
+
+Default flow:
+
+1. **Fence protected spans first** — numbers, dates, commands, paths, quotes, owners.
+2. **Name the main problem** — vocabulary, structure, translation tone, rhythm, or voice drift.
+3. **Choose the lightest effective move** — cut the pose, keep the information.
+4. **Do one quick second pass** — check for opener residue, summary residue, narrator residue, empty judgment, and over-even rhythm.
+5. **Return something usable** — either a rewrite, an audit, or minimal in-place edits, depending on mode and scene.
+
+Default principles:
+
+- **Fidelity before smoothness.**
+- **Name the problem before changing the sentence.**
+- **Use the smallest stable edit that solves it.**
+- **Do not invent facts, sourcing, or attitude just to sound more human.**
+- **Be direct when the scene wants directness; be conservative when the scene carries risk.**
 
 ## What to remove or fix / 该删除或修改的
 
@@ -134,20 +164,56 @@ suggestions: "split sentence 3 at word 15", "mix in 3-8 word punchy sentences",
 pulls conflict with fidelity, fidelity wins. `voice.drift` is independent of
 `score` — a text can be clean (low score) yet far from a target voice (high drift).
 
+## Mode behavior / 模式行为
+
+### `rewrite`
+
+- Default for pasted text, drafts, blurbs, release copy, README intros, and issue replies.
+- Output a usable rewrite, not just a diagnosis.
+- Keep the original scene and factual boundary intact.
+
+### `detect`
+
+- Use when the user wants a read, review, or confidence check before rewriting.
+- Group issues by severity and distinguish **clear problem** from **judgment call**.
+- If sourcing or fidelity is the main risk, say so plainly instead of force-rewriting.
+
+### `edit`
+
+- Use the smallest change set that solves the problem.
+- Do not reorder paragraphs, merge nearby sentences, or rewrite whole sections unless the user asked for that level of change.
+- For code-adjacent text, only touch the comment/docstring/message text, never the code-bearing span.
+
+## Second-pass audit / 二次回读
+
+After the first rewrite, always do one quick residual check. Look for only five things:
+
+1. opener residue (`值得注意的是`, `直接说结论`, `Great question`)
+2. summary residue (`综上所述`, `总的来说`, `In conclusion`)
+3. narrator residue (`更重要的是`, `这说明了`, `what this shows is`)
+4. empty judgment (`意义重大`, `方向是对的`, `pivotal`, `transformative`)
+5. over-even rhythm (too many sentences with near-identical length)
+
+If the first pass already protects facts and reads naturally, keep the second
+pass light. Do not polish the life out of it.
+
 ---
 
 ## Output format / 输出格式
 
 ### rewrite mode
-1. Issues found (with quoted text)
+1. Main issues found (quote the concrete trigger where useful)
 2. Rewritten version
-3. What changed
-4. Second-pass audit + voice drift notes (if voice set)
+3. What changed and why
+4. Second-pass audit
+5. Voice drift notes (if voice set)
 
 ### detect mode
 1. Issues found (grouped P0/P1/P2)
 2. Assessment (clear problem vs. judgment call)
+3. If relevant: whether the safer move is `audit-only` instead of rewrite
 
 ### edit mode
 1. Edits made (file location + before → after)
 2. Verification
+3. Whether any protected spans were intentionally left stiff for fidelity
